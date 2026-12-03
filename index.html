@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruang Ekonomi MAN 3 Bogor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F6F4;--surface:#FFFFFF;--ink:#122220;--muted:#475C59;--line:#CCDAD6;
+  --teal:#0E5A55;--teal-ink:#FFFFFF;--gold:#E0A526;--demand:#B5432C;--supply:#0E5A55;--soft:#E3EEEA;
+  --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C1817;--surface:#13282A;--ink:#E8F1EF;--muted:#9BB3AF;--line:#25403F;
+  --teal:#5CC4B8;--teal-ink:#07201E;--gold:#F0BA3E;--demand:#F08A72;--supply:#5CC4B8;--soft:#183230;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1817;--surface:#13282A;--ink:#E8F1EF;--muted:#9BB3AF;--line:#25403F;
+  --teal:#5CC4B8;--teal-ink:#07201E;--gold:#F0BA3E;--demand:#F08A72;--supply:#5CC4B8;--soft:#183230;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.brand{font:800 1.15rem var(--head);text-decoration:none}
+.brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
+nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted)}
+nav a:hover{color:var(--ink)}
+.hero{padding:48px 0 56px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;letter-spacing:-.02em}
+.hero p.lead{font-size:1.1rem;color:var(--muted);max-width:46ch;margin:18px 0 24px}
+.btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:12px 22px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-left:8px}
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.sim h2{font-size:1.15rem;margin-bottom:2px}
+.sim .sub{margin:0 0 8px;color:var(--muted);font-size:.9rem}
+svg.chart{width:100%;height:auto;display:block}
+svg .ax{stroke:var(--line);stroke-width:1.5}
+svg text{fill:var(--muted);font:500 11px var(--body)}
+.ctl{display:flex;align-items:center;gap:12px;margin:10px 0}
+.ctl label{font-weight:700;font-size:.9rem;white-space:nowrap}
+.ctl input[type=range]{flex:1;accent-color:var(--teal)}
+.out{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:.92rem;min-height:3.4em}
+.shifts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.shifts button{font:500 .82rem var(--body);padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.shifts button:hover{border-color:var(--teal)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(1.7rem,3.5vw,2.4rem);margin-bottom:8px}
+section .intro{color:var(--muted);max-width:60ch;margin:0 0 28px}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tabs button{font:700 .95rem var(--body);padding:9px 18px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.topic{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:16px 18px}
+.topic h3{font-size:1.05rem;margin-bottom:6px}
+.topic p{margin:0;color:var(--muted);font-size:.92rem}
+.note{margin-top:22px;padding:14px 18px;background:var(--soft);border-radius:10px;font-size:.95rem}
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;max-width:680px}
+.quiz .meta{color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.quiz h3{font-size:1.3rem;margin-bottom:16px;line-height:1.3}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font:500 1rem var(--body);padding:12px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--teal)}
+.opts button.ok{border-color:var(--teal);background:var(--soft);font-weight:700}
+.opts button.no{border-color:var(--demand)}
+.fb{margin:14px 0 0;min-height:3em;font-size:.95rem}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.9rem}
+@media (max-width:820px){.hero .wrap{grid-template-columns:1fr}nav a{margin:0 14px 0 0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#atas">Ruang Ekonomi<small>MAN 3 Bogor</small></a>
+  <nav aria-label="Navigasi utama"><a href="#materi">Materi</a><a href="#kuis">Kuis</a><a href="ujian.html">Ruang Ujian</a><a href="#tentang">Tentang</a></nav>
+</div></header>
+
+<main id="atas">
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>Belajar ekonomi dengan mencoba, bukan menghafal.</h1>
+    <p class="lead">Geser harga, geser kurva, lalu lihat apa yang terjadi pada pasar. Ruang belajar ekonomi untuk siswa MAN 3 Bogor kelas X sampai XII.</p>
+    <a class="btn" href="#materi">Lihat materi</a><a class="btn ghost" href="#kuis">Coba kuis</a>
+  </div>
+  <div class="sim" aria-labelledby="simh">
+    <h2 id="simh">Simulasi permintaan dan penawaran</h2>
+    <p class="sub">Harga dalam ribu rupiah per unit, jumlah dalam unit.</p>
+    <svg class="chart" id="chart" viewBox="0 0 420 290" role="img" aria-label="Grafik kurva permintaan dan penawaran"></svg>
+    <div class="ctl"><label for="p">Harga: Rp<span id="pv">40</span> rb</label><input id="p" type="range" min="10" max="90" value="40" step="1"></div>
+    <div class="out" id="out" aria-live="polite"></div>
+    <div class="shifts" role="group" aria-label="Geser kurva">
+      <button data-k="d" data-v="10">Permintaan naik</button><button data-k="d" data-v="-10">Permintaan turun</button>
+      <button data-k="s" data-v="10">Penawaran naik</button><button data-k="s" data-v="-10">Penawaran turun</button>
+      <button data-k="r">Atur ulang</button>
+    </div>
+  </div>
+</div></div>
+
+<section id="materi"><div class="wrap">
+  <h2>Materi pembelajaran</h2>
+  <p class="intro">Susunan materi contoh mengikuti alur Kurikulum Merdeka. Guru dapat menyesuaikannya dengan modul ajar yang dipakai di kelas.</p>
+  <div class="tabs" role="tablist" aria-label="Pilih kelas">
+    <button role="tab" aria-selected="true" data-kelas="X">Kelas X</button>
+    <button role="tab" aria-selected="false" data-kelas="XI">Kelas XI</button>
+    <button role="tab" aria-selected="false" data-kelas="XII">Kelas XII</button>
+  </div>
+  <div class="topics" id="topics" role="tabpanel"></div>
+  <p class="note">Setiap bab bisa dilengkapi ringkasan, contoh soal, dan simulasi sendiri. Mulai dari simulasi permintaan dan penawaran di atas untuk bab pasar.</p>
+</div></section>
+
+<section id="kuis"><div class="wrap">
+  <h2>Kuis cepat</h2>
+  <p class="intro">Lima soal untuk menguji pemahaman dasar. Jawaban langsung dibahas.</p>
+  <div class="quiz" id="quiz"></div>
+</div></section>
+
+<section id="tentang"><div class="wrap">
+  <h2>Tentang situs ini</h2>
+  <p class="intro">Situs belajar ekonomi untuk siswa dan guru MAN 3 Bogor. Konten, nama guru, jadwal, dan tautan tugas dapat ditambahkan sesuai kebutuhan sekolah.</p>
+</div></section>
+</main>
+<footer><div class="wrap">Ruang Ekonomi, MAN 3 Bogor. Media belajar mata pelajaran Ekonomi.</div></footer>
+
+<script>
+(function(){
+  /* ---------- Simulasi ---------- */
+  var d=0,s=0,P=40,svg=document.getElementById('chart'),NS='http://www.w3.org/2000/svg';
+  function X(q){return 44+q/140*360}
+  function Y(p){return 250-p/100*230}
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.appendChild(e);return e}
+  function draw(){
+    svg.innerHTML='';
+    el('line',{x1:44,y1:20,x2:44,y2:250,class:'ax'});el('line',{x1:44,y1:250,x2:404,y2:250,class:'ax'});
+    el('text',{x:44,y:12},'Harga');el('text',{x:372,y:274},'Jumlah');
+    var q1=Math.max(0,d),q2=Math.min(140,100+d);
+    el('line',{x1:X(q1),y1:Y(100+d-q1),x2:X(q2),y2:Y(100+d-q2),stroke:'var(--demand)','stroke-width':3.5,'stroke-linecap':'round'});
+    el('text',{x:X(q2)-4,y:Y(100+d-q2)-6,fill:'var(--demand)','text-anchor':'end'},'Permintaan');
+    var a=Math.max(0,s-20);
+    el('line',{x1:X(a),y1:Y((a+20-s)/2),x2:X(140),y2:Y((140+20-s)/2),stroke:'var(--supply)','stroke-width':3.5,'stroke-linecap':'round'});
+    el('text',{x:X(140)-4,y:Y((160-s)/2)-8,'text-anchor':'end'},'Penawaran');
+    var pe=(120+d-s)/3,qe=100+d-pe;
+    el('line',{x1:44,y1:Y(P),x2:404,y2:Y(P),stroke:'var(--gold)','stroke-width':2,'stroke-dasharray':'6 5'});
+    el('line',{x1:X(qe),y1:Y(pe),x2:X(qe),y2:250,class:'ax','stroke-dasharray':'3 4'});
+    el('circle',{cx:X(qe),cy:Y(pe),r:6,fill:'var(--gold)',stroke:'var(--ink)','stroke-width':1.5});
+    el('text',{x:X(qe)+10,y:Y(pe)+16},'Keseimbangan');
+    var qd=Math.max(0,100+d-P),qs=Math.max(0,2*P-20+s),msg;
+    if(Math.abs(qd-qs)<1)msg='Pasar seimbang: yang dicari pembeli sama dengan yang dijual penjual.';
+    else if(qd>qs)msg='Kekurangan '+Math.round(qd-qs)+' unit. Pembeli bersaing, harga cenderung naik.';
+    else msg='Kelebihan '+Math.round(qs-qd)+' unit. Penjual bersaing, harga cenderung turun.';
+    document.getElementById('out').innerHTML='Diminta <b>'+Math.round(qd)+'</b>, ditawarkan <b>'+Math.round(qs)+'</b>. '+msg+'<br>Harga seimbang saat ini: Rp'+pe.toFixed(1).replace('.',',')+' rb, jumlah '+Math.round(qe)+' unit.';
+    document.getElementById('pv').textContent=P;
+  }
+  document.getElementById('p').addEventListener('input',function(e){P=+e.target.value;draw()});
+  document.querySelectorAll('.shifts button').forEach(function(b){b.addEventListener('click',function(){
+    var k=b.dataset.k;
+    if(k==='r'){d=0;s=0;P=40;document.getElementById('p').value=40}
+    else{var v=+b.dataset.v;if(k==='d')d=Math.max(-20,Math.min(20,d+v));else s=Math.max(-20,Math.min(20,s+v))}
+    draw()})});
+  draw();
+
+  /* ---------- Materi ---------- */
+  var M={
+    X:[['Masalah ekonomi','Kelangkaan, kebutuhan, dan biaya peluang dalam keputusan sehari-hari.'],
+       ['Kegiatan ekonomi','Produksi, distribusi, dan konsumsi serta pelaku ekonomi.'],
+       ['Permintaan dan penawaran','Hukum permintaan, hukum penawaran, dan harga keseimbangan.'],
+       ['Pasar','Pasar persaingan sempurna dan tidak sempurna.']],
+    XI:[['Pendapatan nasional','Cara menghitung PDB dan arti pertumbuhan ekonomi.'],
+        ['Inflasi dan pengangguran','Penyebab, dampak, dan cara pemerintah mengendalikannya.'],
+        ['Kebijakan fiskal dan moneter','APBN, APBD, pajak, dan peran Bank Indonesia.'],
+        ['Lembaga keuangan','Bank, asuransi, pasar modal, dan keuangan syariah.']],
+    XII:[['Perdagangan internasional','Manfaat, kurs, dan kebijakan perdagangan.'],
+         ['Koperasi dan kewirausahaan','Prinsip koperasi dan merancang usaha kecil.'],
+         ['Akuntansi dasar','Persamaan akuntansi, jurnal, dan laporan keuangan.'],
+         ['Ekonomi syariah','Prinsip muamalah, zakat, wakaf, dan akad usaha.']]
+  };
+  var tp=document.getElementById('topics');
+  function show(k){tp.innerHTML=M[k].map(function(t){return '<div class="topic"><h3>'+t[0]+'</h3><p>'+t[1]+'</p></div>'}).join('')}
+  document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});show(b.dataset.kelas)})});
+  show('X');
+
+  /* ---------- Kuis ---------- */
+  var Q=[
+   ['Apa penyebab utama munculnya masalah ekonomi?',['Harga barang yang terlalu murah','Kebutuhan tidak terbatas, sumber daya terbatas','Terlalu banyak bank','Rendahnya pajak'],1,'Kelangkaan terjadi karena kebutuhan manusia tak terbatas sementara alat pemuas kebutuhan terbatas.'],
+   ['Jika harga naik dan hal lain tetap, jumlah barang yang diminta cenderung…',['Naik','Tetap','Turun','Tidak bisa diprediksi'],2,'Itulah hukum permintaan: harga dan jumlah diminta bergerak berlawanan.'],
+   ['Pada harga di atas harga keseimbangan, pasar mengalami…',['Kelebihan penawaran','Kelebihan permintaan','Keseimbangan','Kelangkaan mutlak'],0,'Penjual menawarkan lebih banyak daripada yang ingin dibeli, sehingga harga cenderung turun.'],
+   ['Kenaikan harga barang secara umum dan terus-menerus disebut…',['Deflasi','Inflasi','Resesi','Devaluasi'],1,'Inflasi mengurangi daya beli uang.'],
+   ['Biaya peluang adalah…',['Biaya produksi total','Nilai pilihan terbaik yang dikorbankan','Pajak atas barang','Harga jual dikurangi laba'],1,'Setiap pilihan berarti melepas pilihan lain. Nilai yang dilepas itulah biaya peluangnya.']
+  ];
+  var qi=0,sc=0,box=document.getElementById('quiz');
+  function render(){
+    if(qi>=Q.length){
+      box.innerHTML='<h3>Skor kamu: '+sc+' dari '+Q.length+'</h3><p class="fb">'+(sc>=4?'Pemahaman dasarmu sudah kuat.':'Ulangi bab yang masih terasa sulit, lalu coba lagi.')+'</p><button class="btn" id="again">Ulangi kuis</button>';
+      document.getElementById('again').onclick=function(){qi=0;sc=0;render()};return}
+    var q=Q[qi];
+    box.innerHTML='<div class="meta">Soal '+(qi+1)+' dari '+Q.length+'</div><h3>'+q[0]+'</h3><div class="opts">'+
+      q[1].map(function(o,i){return '<button data-i="'+i+'">'+o+'</button>'}).join('')+'</div><p class="fb" aria-live="polite"></p>';
+    box.querySelectorAll('.opts button').forEach(function(b){b.onclick=function(){
+      var i=+b.dataset.i,ok=i===q[2];if(ok)sc++;
+      box.querySelectorAll('.opts button').forEach(function(x,j){x.disabled=true;if(j===q[2])x.classList.add('ok')});
+      if(!ok)b.classList.add('no');
+      var f=box.querySelector('.fb');f.innerHTML=(ok?'<b>Benar.</b> ':'<b>Belum tepat.</b> ')+q[3]+'<br><br><button class="btn" id="next">'+(qi===Q.length-1?'Lihat skor':'Soal berikutnya')+'</button>';
+      document.getElementById('next').onclick=function(){qi++;render()}}});
+  }
+  render();
+})();
+</script>
+</body>
+</html>
