@@ -20,6 +20,42 @@
   <p>Disusun mengikuti Capaian Pembelajaran Ekonomi Kurikulum Merdeka: Fase E untuk kelas X, Fase F untuk kelas XI dan XII. Klik tiap bab untuk membaca tujuan, ringkasan, dan istilah kunci.</p>
 </div></div>
 <section class="block"><div class="wrap">
+  <div class="adminbar">
+    <button class="btn ghost small" id="adminBtn">Masuk admin</button>
+    <button class="btn small" id="addBabBtn" hidden>+ Tambah materi</button>
+    <button class="btn small" id="addDocBtn" hidden>+ Unggah dokumen</button>
+    <button class="btn ghost small" id="logoutBtn" hidden>Keluar</button>
+  </div>
+  <p class="empty" id="setupNote" hidden>Fitur tambah materi dan unggah dokumen belum aktif. Isi <b>config.js</b> dengan alamat dan kunci Supabase, lalu muat ulang halaman.</p>
+  <form class="panel form" id="loginForm" hidden>
+    <h3>Masuk admin</h3>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="current-password" required>
+    <p class="msg err" id="loginMsg" role="alert"></p>
+    <button class="btn" type="submit">Masuk</button> <button class="btn ghost" type="button" data-tutup>Batal</button>
+  </form>
+  <form class="panel form" id="babForm" hidden>
+    <h3>Tambah materi</h3>
+    <label for="bKelas">Untuk kelas</label>
+    <select id="bKelas"><option>X</option><option>XI</option><option>XII</option></select>
+    <label for="bJudul">Judul bab</label><input id="bJudul" type="text" maxlength="150" required>
+    <label for="bDesk">Deskripsi singkat (tampil di kartu, opsional)</label><input id="bDesk" type="text" maxlength="200">
+    <label for="bTujuan">Tujuan pembelajaran (satu tujuan per baris, opsional)</label><textarea id="bTujuan" rows="3"></textarea>
+    <label for="bRingkasan">Isi materi / ringkasan</label><textarea id="bRingkasan" rows="8" maxlength="8000" required></textarea>
+    <label for="bIstilah">Istilah kunci (pisahkan dengan koma, opsional)</label><input id="bIstilah" type="text" maxlength="300">
+    <p class="msg" id="bMsg" role="status"></p>
+    <button class="btn" type="submit">Simpan materi</button> <button class="btn ghost" type="button" data-tutup>Tutup</button>
+  </form>
+  <form class="panel form" id="uploadForm" hidden>
+    <h3>Unggah dokumen</h3>
+    <label for="judul">Judul dokumen</label><input id="judul" type="text" maxlength="150" required>
+    <label for="kls">Untuk kelas</label>
+    <select id="kls"><option>X</option><option>XI</option><option>XII</option><option>Semua</option></select>
+    <label for="berkas">Berkas (PDF, Word, PowerPoint, Excel; maks 10 MB)</label>
+    <input id="berkas" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" required>
+    <p class="msg" id="upMsg" role="status"></p>
+    <button class="btn" type="submit">Unggah</button> <button class="btn ghost" type="button" data-tutup>Tutup</button>
+  </form>
   <div class="tabs" role="tablist" aria-label="Pilih kelas">
     <button role="tab" aria-selected="true" data-kelas="X">Kelas X</button>
     <button role="tab" aria-selected="false" data-kelas="XI">Kelas XI</button>
@@ -29,25 +65,8 @@
 </div></section>
 
 <section class="block line" id="dokumen"><div class="wrap">
-  <div class="dochead"><h2>Dokumen pembelajaran</h2><button class="btn ghost small" id="adminBtn" hidden>Masuk admin</button></div>
+  <h2>Dokumen pembelajaran</h2>
   <p class="intro">Modul, ringkasan, dan latihan untuk <b id="docKelas">Kelas X</b>. Buka langsung atau unduh.</p>
-  <form class="panel form" id="loginForm" hidden>
-    <h3>Masuk admin</h3>
-    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
-    <label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="current-password" required>
-    <p class="msg err" id="loginMsg" role="alert"></p>
-    <button class="btn" type="submit">Masuk</button> <button class="btn ghost" type="button" id="loginCancel">Batal</button>
-  </form>
-  <form class="panel form" id="uploadForm" hidden>
-    <div class="dochead"><h3>Unggah dokumen</h3><button class="btn ghost small" type="button" id="logoutBtn">Keluar</button></div>
-    <label for="judul">Judul dokumen</label><input id="judul" type="text" maxlength="150" required>
-    <label for="kls">Untuk kelas</label>
-    <select id="kls"><option>X</option><option>XI</option><option>XII</option><option>Semua</option></select>
-    <label for="berkas">Berkas (PDF, Word, PowerPoint, Excel; maks 10 MB)</label>
-    <input id="berkas" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" required>
-    <p class="msg" id="upMsg" role="status"></p>
-    <button class="btn" type="submit">Unggah</button>
-  </form>
   <div class="docs" id="docs"></div>
 </div></section>
 </main>
@@ -95,14 +114,34 @@ XII:[
 {t:"Ekonomi Syariah (pengayaan madrasah)",d:"Prinsip muamalah, akad, zakat, dan wakaf.",tp:["Menjelaskan prinsip muamalah","Mengenal akad serta instrumen zakat dan wakaf"],r:"Ekonomi syariah menjauhi riba, gharar, dan maysir. Akad yang umum: <b>murabahah</b> (jual beli dengan margin), <b>mudharabah</b> (bagi hasil pemodal dan pengelola), <b>musyarakah</b> (kemitraan modal), dan <b>ijarah</b> (sewa). Zakat, infak, sedekah, dan wakaf berperan dalam pemerataan kesejahteraan.",k:["riba","murabahah","mudharabah","wakaf"]}
 ]};
 const $=id=>document.getElementById(id);
+const cfg=window.SITE_CONFIG||{};
+const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+const BUCKET='materi';
 const grid=$('grid'),modal=$('modal'),mt=$('mt'),mc=$('mc'),closeBtn=$('closeBtn');
-let kelas='X',lastCard=null;
+let kelas='X',lastCard=null,docs=[],babs=[],isAdmin=false,docsErr=false;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const para=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const commas=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+
+/* ----- Materi ----- */
+function items(){
+  const extra=babs.filter(b=>b.kelas===kelas).map(b=>({t:b.judul,d:b.deskripsi||'Materi tambahan dari guru.',tp:lines(b.tujuan),r:para(b.ringkasan),k:commas(b.istilah),extra:b}));
+  return M[kelas].concat(extra);
+}
 function closeModal(){modal.classList.remove('open');if(lastCard)lastCard.focus()}
 function render(){
-  grid.innerHTML=M[kelas].map((x,i)=>`<button type="button" class="card" data-i="${i}"><h3>${x.t}</h3><p>${x.d}</p></button>`).join('');
+  const list=items();
+  grid.innerHTML=list.map((x,i)=>`<button type="button" class="card" data-i="${i}"><h3>${esc(x.t)}${x.extra?'<span class="badge">Tambahan guru</span>':''}</h3><p>${esc(x.d)}</p></button>`).join('');
   grid.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
-    const d=M[kelas][+c.dataset.i];lastCard=c;mt.textContent=d.t;
-    mc.innerHTML='<h4>Tujuan pembelajaran</h4><ul>'+d.tp.map(t=>'<li>'+t+'</li>').join('')+'</ul><h4>Ringkasan</h4><p>'+d.r+'</p><h4>Istilah kunci</h4><div class="chips">'+d.k.map(k=>'<span>'+k+'</span>').join('')+'</div>';
+    const d=list[+c.dataset.i];lastCard=c;mt.textContent=d.t;
+    let h='';
+    if(d.tp.length)h+='<h4>Tujuan pembelajaran</h4><ul>'+d.tp.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
+    h+='<h4>'+(d.extra?'Materi':'Ringkasan')+'</h4>'+(d.extra?d.r:'<p>'+d.r+'</p>');
+    if(d.k.length)h+='<h4>Istilah kunci</h4><div class="chips">'+d.k.map(k=>'<span>'+esc(k)+'</span>').join('')+'</div>';
+    if(d.extra&&isAdmin)h+='<p><button class="btn danger small" type="button" id="delBab">Hapus materi ini</button></p>';
+    mc.innerHTML=h;
+    if(d.extra&&isAdmin)$('delBab').onclick=()=>hapusBab(d.extra);
     modal.classList.add('open');closeBtn.focus();
   });
   $('docKelas').textContent='Kelas '+kelas;renderDocs();
@@ -114,11 +153,7 @@ closeBtn.onclick=closeModal;
 modal.onclick=e=>{if(e.target===modal)closeModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal()});
 
-/* ===== DOKUMEN (Supabase) ===== */
-const cfg=window.SITE_CONFIG||{};
-const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
-let docs=[],isAdmin=false,docsErr=false;
-const BUCKET='materi';
+/* ----- Dokumen ----- */
 const url=(p,dl)=>sb.storage.from(BUCKET).getPublicUrl(p,dl?{download:dl}:undefined).data.publicUrl;
 const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round((b||0)/1024))+' KB';
 const tgl=s=>new Date(s).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
@@ -149,6 +184,10 @@ async function loadDocs(){
   const {data,error}=await sb.from('dokumen').select('*').order('created_at',{ascending:false});
   docsErr=!!error;docs=data||[];renderDocs();
 }
+async function loadBabs(){
+  const {data,error}=await sb.from('bab').select('*').order('created_at',{ascending:true});
+  babs=error?[]:(data||[]);render();
+}
 async function hapus(d){
   if(!confirm('Hapus dokumen "'+d.judul+'"?'))return;
   const r1=await sb.storage.from(BUCKET).remove([d.path]);
@@ -156,6 +195,22 @@ async function hapus(d){
   const r2=await sb.from('dokumen').delete().eq('id',d.id);
   if(r2.error){alert('Gagal menghapus data: '+r2.error.message);return}
   loadDocs();
+}
+async function hapusBab(b){
+  if(!confirm('Hapus materi "'+b.judul+'"?'))return;
+  const r=await sb.from('bab').delete().eq('id',b.id);
+  if(r.error){alert('Gagal menghapus: '+r.error.message);return}
+  closeModal();loadBabs();
+}
+
+/* ----- Admin ----- */
+const FORMS=['loginForm','babForm','uploadForm'];
+function showForm(id){FORMS.forEach(f=>{$(f).hidden=f!==id});if(id)$(id).scrollIntoView({block:'nearest'})}
+function adminUI(){
+  $('adminBtn').hidden=isAdmin;
+  ['addBabBtn','addDocBtn','logoutBtn'].forEach(i=>$(i).hidden=!isAdmin);
+  if(!isAdmin)showForm(null);
+  render();
 }
 async function cekAdmin(){
   const {data:{session}}=await sb.auth.getSession();
@@ -165,20 +220,32 @@ async function cekAdmin(){
     isAdmin=!!data;
     if(!isAdmin){await sb.auth.signOut();say('loginMsg','Akun ini bukan admin.',true)}
   }
-  $('uploadForm').hidden=!isAdmin;$('loginForm').hidden=true;
-  $('adminBtn').hidden=isAdmin;renderDocs();
+  showForm(null);adminUI();
 }
+document.querySelectorAll('[data-tutup]').forEach(b=>b.onclick=()=>showForm(null));
+$('adminBtn').onclick=()=>{
+  if(!sb){$('setupNote').hidden=false;return}
+  showForm('loginForm');$('em').focus();
+};
 if(sb){
-  $('adminBtn').hidden=false;
-  $('adminBtn').onclick=()=>{$('loginForm').hidden=false;$('em').focus()};
-  $('loginCancel').onclick=()=>{$('loginForm').hidden=true;say('loginMsg','')};
+  $('addBabBtn').onclick=()=>{showForm('babForm');$('bKelas').value=kelas;$('bJudul').focus()};
+  $('addDocBtn').onclick=()=>{showForm('uploadForm');$('kls').value=kelas};
+  $('logoutBtn').onclick=async()=>{await sb.auth.signOut();isAdmin=false;adminUI()};
   $('loginForm').onsubmit=async e=>{
     e.preventDefault();say('loginMsg','Memeriksa…');
     const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
     if(error){say('loginMsg','Email atau kata sandi salah.',true);return}
     $('pw').value='';say('loginMsg','');await cekAdmin();
   };
-  $('logoutBtn').onclick=async()=>{await sb.auth.signOut();isAdmin=false;$('uploadForm').hidden=true;$('adminBtn').hidden=false;renderDocs()};
+  $('babForm').onsubmit=async e=>{
+    e.preventDefault();
+    const judul=$('bJudul').value.trim(),ring=$('bRingkasan').value.trim();
+    if(judul.length<3||ring.length<10){say('bMsg','Isi judul dan materi (minimal 10 karakter).',true);return}
+    say('bMsg','Menyimpan…');
+    const {error}=await sb.from('bab').insert({kelas:$('bKelas').value,judul,deskripsi:$('bDesk').value.trim()||null,tujuan:$('bTujuan').value.trim()||null,ringkasan:ring,istilah:$('bIstilah').value.trim()||null});
+    if(error){say('bMsg','Gagal menyimpan: '+error.message,true);return}
+    const k=$('bKelas').value;$('babForm').reset();$('bKelas').value=k;say('bMsg','Materi tersimpan.');loadBabs();
+  };
   $('uploadForm').onsubmit=async e=>{
     e.preventDefault();
     const f=$('berkas').files[0],judul=$('judul').value.trim();
@@ -192,7 +259,7 @@ if(sb){
     if(ins.error){await sb.storage.from(BUCKET).remove([path]);say('upMsg','Gagal menyimpan data: '+ins.error.message,true);return}
     $('uploadForm').reset();say('upMsg','Dokumen berhasil diunggah.');loadDocs();
   };
-  cekAdmin();loadDocs();
+  cekAdmin();loadDocs();loadBabs();
 }
 render();
 </script>
