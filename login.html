@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Login Admin | Economic Challenge MAN 3 Bogor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Economic Challenge<small>MAN 3 Bogor</small></a>
+  <nav aria-label="Navigasi utama">
+    <a href="index.html">Beranda</a>
+    <a href="materi.html">Materi</a>
+    <a href="kuis.html">Kuis</a>
+    <a href="ujian.html">Ruang Ujian</a>
+    <a href="media.html">Media</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="pagehead"><div class="wrap">
+  <h1>Login admin</h1>
+  <p>Masuk menggunakan akun guru/admin untuk mengelola materi pembelajaran dan dokumen di MAN 3 Bogor.</p>
+</div></div>
+
+<section class="block"><div class="wrap">
+  <p class="empty" id="setupNote" hidden>Konfigurasi Supabase belum aktif. Isi <b>config.js</b> terlebih dahulu, lalu muat ulang halaman.</p>
+
+  <div class="panel form" id="statusBox" hidden>
+    <h3>Status sesi admin</h3>
+    <p id="sessionInfo"></p>
+    <a class="btn small" href="materi.html">Ke halaman materi</a>
+    <button class="btn ghost small" type="button" id="logoutBtn">Keluar</button>
+  </div>
+
+  <form class="panel form" id="loginForm">
+    <h3>Masuk akun admin</h3>
+    <label for="em">Email</label>
+    <input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Kata sandi</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p class="msg" id="loginMsg" role="status"></p>
+    <button class="btn" type="submit" id="submitBtn">Masuk</button>
+    <a class="btn ghost" href="materi.html">Kembali ke materi</a>
+  </form>
+</div></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    &copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cfg=window.SITE_CONFIG||{};
+const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+
+function say(t,err){
+  const e=$('loginMsg');
+  e.textContent=t||'';
+  e.classList.toggle('err',!!err);
+}
+
+function showLoggedIn(email){
+  $('loginForm').hidden=true;
+  $('statusBox').hidden=false;
+  $('sessionInfo').textContent='Anda sudah masuk sebagai '+email+'.';
+}
+
+function showLoggedOut(){
+  $('statusBox').hidden=true;
+  $('loginForm').hidden=false;
+}
+
+async function cekSesi(){
+  if(!sb){
+    $('setupNote').hidden=false;
+    $('submitBtn').disabled=true;
+    return;
+  }
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){
+    showLoggedOut();
+    return;
+  }
+  const {data,error}=await sb.from('admins').select('user_id').maybeSingle();
+  if(error||!data){
+    await sb.auth.signOut();
+    showLoggedOut();
+    say('Akun ini tidak terdaftar sebagai admin.',true);
+    return;
+  }
+  showLoggedIn(session.user.email);
+}
+
+if(sb){
+  $('loginForm').onsubmit=async e=>{
+    e.preventDefault();
+    $('submitBtn').disabled=true;
+    say('Memeriksa akun…');
+    const {data,error}=await sb.auth.signInWithPassword({
+      email:$('em').value.trim(),
+      password:$('pw').value
+    });
+    if(error){
+      $('submitBtn').disabled=false;
+      say('Email atau kata sandi salah.',true);
+      return;
+    }
+    const {data:adm,error:admErr}=await sb.from('admins').select('user_id').maybeSingle();
+    if(admErr||!adm){
+      await sb.auth.signOut();
+      $('submitBtn').disabled=false;
+      say('Akun ini bukan admin.',true);
+      return;
+    }
+    $('pw').value='';
+    $('submitBtn').disabled=false;
+    say('Berhasil masuk. Mengarahkan ke halaman materi…',false);
+    setTimeout(()=>{window.location.href='materi.html';},500);
+  };
+
+  $('logoutBtn').onclick=async()=>{
+    await sb.auth.signOut();
+    say('');
+    showLoggedOut();
+    $('em').focus();
+  };
+}
+
+cekSesi();
+</script>
+</body>
+</html>
