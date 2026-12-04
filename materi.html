@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materi — Ruang Ekonomi MAN 3 Bogor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F6F4;--surface:#FFF;--ink:#122220;--muted:#475C59;--line:#CCDAD6;--teal:#0E5A55;--teal-ink:#FFF;--gold:#E0A526;--soft:#E3EEEA;--head:"Bricolage Grotesque",sans-serif;--body:"Plus Jakarta Sans",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0 0 .4em}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px}
+.brand{font:800 1.15rem var(--head);text-decoration:none}
+.brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
+nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted)}
+nav a.active,nav a:hover{color:var(--teal);font-weight:700}
+main{padding:40px 0 60px}
+h1{font-size:clamp(1.8rem,4vw,2.6rem)}
+.intro{color:var(--muted);max-width:62ch;margin-bottom:28px}
+.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.tabs button{font:700 .95rem var(--body);padding:9px 18px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:18px 20px;cursor:pointer;transition:.15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(14,90,85,.08)}
+.card h3{font-size:1.05rem;margin-bottom:6px}
+.card p{margin:0;color:var(--muted);font-size:.92rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.open{display:flex}
+.modal-box{background:var(--surface);border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:26px}
+.modal-box h2{font-size:1.4rem;margin-bottom:10px}
+.modal-box p{color:var(--muted);margin:.6em 0}
+.modal-box ul{color:var(--muted);padding-left:1.2em}
+.modal-box .close{float:right;background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Ruang Ekonomi<small>MAN 3 Bogor</small></a>
+  <nav><a href="index.html">Beranda</a><a class="active" href="materi.html">Materi</a><a href="kuis.html">Kuis</a><a href="ujian.html">Ruang Ujian</a><a href="media.html">Media</a></nav>
+</div></header>
+
+<main><div class="wrap">
+  <h1>Materi pembelajaran</h1>
+  <p class="intro">Susunan materi mengikuti alur Kurikulum Merdeka. Klik tiap bab untuk membaca ringkasan singkat.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-kelas="X">Kelas X</button>
+    <button role="tab" aria-selected="false" data-kelas="XI">Kelas XI</button>
+    <button role="tab" aria-selected="false" data-kelas="XII">Kelas XII</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></main>
+
+<div class="modal" id="modal"><div class="modal-box">
+  <button class="close" onclick="document.getElementById('modal').classList.remove('open')">Tutup ✕</button>
+  <h2 id="mt"></h2>
+  <div id="mc"></div>
+</div></div>
+
+<footer>Ruang Ekonomi — MAN 3 Bogor</footer>
+
+<script>
+const M = {
+  X:[
+    {t:"Masalah Ekonomi",d:"Kelangkaan, kebutuhan, dan biaya peluang.",c:"<p><b>Kelangkaan</b> muncul karena kebutuhan manusia tidak terbatas sedangkan sumber daya terbatas. Setiap pilihan memiliki <b>biaya peluang</b>, yaitu nilai alternatif terbaik yang dikorbankan.</p><ul><li>Kebutuhan vs keinginan</li><li>Faktor produksi: alam, tenaga kerja, modal, kewirausahaan</li><li>Sistem ekonomi: tradisional, pasar, komando, campuran</li></ul>"},
+    {t:"Kegiatan Ekonomi",d:"Produksi, distribusi, konsumsi.",c:"<p><b>Produksi</b> menciptakan barang/jasa. <b>Distribusi</b> menyalurkan dari produsen ke konsumen. <b>Konsumsi</b> menggunakan barang/jasa untuk memenuhi kebutuhan.</p><ul><li>Pelaku: rumah tangga, perusahaan, pemerintah, luar negeri</li><li>Circular flow diagram</li></ul>"},
+    {t:"Permintaan & Penawaran",d:"Hukum permintaan, penawaran, keseimbangan.",c:"<p><b>Hukum permintaan:</b> harga naik → jumlah diminta turun. <b>Hukum penawaran:</b> harga naik → jumlah ditawarkan naik.</p><p><b>Keseimbangan pasar</b> terjadi saat jumlah diminta = jumlah ditawarkan (titik potong kurva D dan S).</p><ul><li>Faktor pergeseran: pendapatan, selera, harga barang lain, biaya produksi, teknologi</li></ul>"},
+    {t:"Pasar",d:"Persaingan sempurna dan tidak sempurna.",c:"<p><b>Pasar persaingan sempurna:</b> banyak penjual, produk homogen, harga ditentukan pasar.</p><p><b>Pasar tidak sempurna:</b> monopoli, oligopoli, persaingan monopolistik.</p><ul><li>Ciri tiap jenis pasar</li><li>Dampak bagi konsumen</li></ul>"}
+  ],
+  XI:[
+    {t:"Pendapatan Nasional",d:"PDB, PNB, pertumbuhan ekonomi.",c:"<p><b>PDB</b> = nilai barang/jasa akhir yang diproduksi dalam negeri. <b>PNB</b> memperhitungkan pendapatan warga di luar negeri.</p><ul><li>Rumus: Y = C + I + G + (X−M)</li><li>Pertumbuhan ekonomi = (PDBt − PDBt−1)/PDBt−1 × 100%</li></ul>"},
+    {t:"Inflasi & Pengangguran",d:"Penyebab, dampak, pengendalian.",c:"<p><b>Inflasi</b> = kenaikan harga umum terus-menerus. <b>Pengangguran</b> = angkatan kerja tanpa pekerjaan.</p><ul><li>Jenis inflasi: ringan, sedang, berat, hiperinflasi</li><li>Jenis pengangguran: friksional, struktural, siklikal</li><li>Kebijakan: fiskal & moneter</li></ul>"},
+    {t:"Kebijakan Fiskal & Moneter",d:"APBN, pajak, Bank Indonesia.",c:"<p><b>Fiskal:</b> pengaturan penerimaan (pajak) & belanja pemerintah. <b>Moneter:</b> pengaturan jumlah uang beredar oleh Bank Indonesia.</p><ul><li>Instrumen moneter: suku bunga, giro wajib minimum, operasi pasar terbuka</li></ul>"},
+    {t:"Lembaga Keuangan",d:"Bank, asuransi, pasar modal.",c:"<p>Lembaga keuangan menghimpun dan menyalurkan dana.</p><ul><li>Bank sentral, bank umum, BPR</li><li>Asuransi, dana pensiun, leasing</li><li>Pasar modal: saham, obligasi, reksa dana</li><li>Keuangan syariah: mudharabah, musyarakah, murabahah</li></ul>"}
+  ],
+  XII:[
+    {t:"Perdagangan Internasional",d:"Ekspor, impor, kurs.",c:"<p>Perdagangan internasional terjadi karena perbedaan sumber daya, teknologi, dan biaya produksi.</p><ul><li>Teori keunggulan absolut & komparatif</li><li>Neraca perdagangan</li><li>Kurs: tetap, mengambang, terkendali</li></ul>"},
+    {t:"Koperasi & Kewirausahaan",d:"Prinsip koperasi, usaha kecil.",c:"<p><b>Koperasi</b> berasaskan kekeluargaan dan gotong royong. Anggota adalah pemilik sekaligus pengguna jasa.</p><ul><li>Jenis: konsumsi, produksi, simpan pinjam</li><li>SHU dibagi berdasarkan jasa anggota</li><li>Merancang business model canvas</li></ul>"},
+    {t:"Akuntansi Dasar",d:"Persamaan, jurnal, laporan.",c:"<p><b>Persamaan akuntansi:</b> Aset = Liabilitas + Ekuitas.</p><ul><li>Siklus: transaksi → jurnal → buku besar → neraca saldo → laporan</li><li>Laporan: laba rugi, perubahan ekuitas, neraca, arus kas</li></ul>"},
+    {t:"Ekonomi Syariah",d:"Muamalah, zakat, wakaf.",c:"<p>Ekonomi syariah berlandaskan Al-Qur'an dan Hadis, bebas riba, gharar, dan maysir.</p><ul><li>Akad: murabahah, mudharabah, musyarakah, ijarah</li><li>Zakat, infak, sedekah, wakaf</li></ul>"}
+  ]
+};
+const grid=document.getElementById('grid'),modal=document.getElementById('modal'),mt=document.getElementById('mt'),mc=document.getElementById('mc');
+function render(k){
+  grid.innerHTML=M[k].map((x,i)=>`<div class="card" data-i="${i}"><h3>${x.t}</h3><p>${x.d}</p></div>`).join('');
+  grid.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
+    const d=M[k][+c.dataset.i];mt.textContent=d.t;mc.innerHTML=d.c;modal.classList.add('open');
+  });
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render(b.dataset.kelas);
+});
+render('X');
+modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open')};
+</script>
+</body>
+</html>
