@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Interaktif — Ruang Ekonomi MAN 3 Bogor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F6F4;--surface:#FFF;--ink:#122220;--muted:#475C59;--line:#CCDAD6;--teal:#0E5A55;--teal-ink:#FFF;--gold:#E0A526;--demand:#B5432C;--supply:#0E5A55;--soft:#E3EEEA;--head:"Bricolage Grotesque",sans-serif;--body:"Plus Jakarta Sans",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
+h1,h2,h3{font-family:var(--head);margin:0 0 .4em}
+a{color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line);background:var(--bg)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px;max-width:1080px}
+.brand{font:800 1.15rem var(--head);text-decoration:none}
+.brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
+nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted)}
+nav a.active,nav a:hover{color:var(--teal);font-weight:700}
+main{padding:40px 0 60px}
+.intro{color:var(--muted);margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px}
+.chart{width:100%;height:auto;display:block}
+.chart .ax{stroke:var(--line);stroke-width:1.5}
+.chart text{fill:var(--muted);font:500 11px var(--body)}
+.ctl{display:flex;align-items:center;gap:12px;margin:14px 0}
+.ctl label{font-weight:700;white-space:nowrap}
+input[type=range]{flex:1;accent-color:var(--teal)}
+.out{background:var(--soft);border-radius:8px;padding:12px 14px;font-size:.92rem}
+.shifts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.shifts button{font:500 .82rem var(--body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.shifts button:hover{border-color:var(--teal)}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc input{padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font:500 1rem var(--body);width:100%}
+.calc input:focus{outline:2px solid var(--teal)}
+.kalku-hasil{background:var(--soft);border-radius:8px;padding:14px;margin-top:12px;font-size:1rem}
+.kalku-hasil b{color:var(--teal);font-size:1.3rem}
+@media(max-width:600px){.calc{grid-template-columns:1fr}}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Ruang Ekonomi<small>MAN 3 Bogor</small></a>
+  <nav><a href="index.html">Beranda</a><a href="materi.html">Materi</a><a href="kuis.html">Kuis</a><a href="ujian.html">Ruang Ujian</a><a class="active" href="media.html">Media</a></nav>
+</div></header>
+
+<main><div class="wrap">
+  <h1>Media interaktif</h1>
+  <p class="intro">Coba simulasi di bawah. Geser slider atau ubah angka, lihat hasilnya langsung.</p>
+
+  <!-- SIMULASI PASAR -->
+  <div class="card">
+    <h2>Simulasi permintaan & penawaran</h2>
+    <p class="intro" style="margin-bottom:8px">Harga dalam ribu rupiah, jumlah dalam unit.</p>
+    <svg class="chart" id="chart" viewBox="0 0 420 290"></svg>
+    <div class="ctl"><label>Harga: Rp<span id="pv">40</span> rb</label><input id="p" type="range" min="10" max="90" value="40"></div>
+    <div class="out" id="out" aria-live="polite"></div>
+    <div class="shifts">
+      <button data-k="d" data-v="10">Permintaan naik</button>
+      <button data-k="d" data-v="-10">Permintaan turun</button>
+      <button data-k="s" data-v="10">Penawaran naik</button>
+      <button data-k="s" data-v="-10">Penawaran turun</button>
+      <button data-k="r">Reset</button>
+    </div>
+  </div>
+
+  <!-- KALKULATOR ELASTISITAS -->
+  <div class="card">
+    <h2>Kalkulator elastisitas harga</h2>
+    <p class="intro" style="margin-bottom:14px">Masukkan harga dan jumlah sebelum & sesudah perubahan.</p>
+    <div class="calc">
+      <input id="p1" type="number" placeholder="Harga awal (P1)" value="100">
+      <input id="p2" type="number" placeholder="Harga baru (P2)" value="120">
+      <input id="q1" type="number" placeholder="Jumlah awal (Q1)" value="50">
+      <input id="q2" type="number" placeholder="Jumlah baru (Q2)" value="40">
+    </div>
+    <button class="btn" style="margin-top:12px" id="hitung">Hitung elastisitas</button>
+    <div class="kalku-hasil" id="hasil" style="display:none"></div>
+  </div>
+
+  <!-- KALKULATOR BUNGA MAJEMUK -->
+  <div class="card">
+    <h2>Kalkulator bunga majemuk</h2>
+    <p class="intro" style="margin-bottom:14px">Lihat bagaimana uang tumbuh dengan bunga berbunga.</p>
+    <div class="calc">
+      <input id="modal" type="number" placeholder="Modal awal (Rp)" value="1000000">
+      <input id="rate" type="number" placeholder="Bunga per tahun (%)" value="6" step="0.1">
+      <input id="tahun" type="number" placeholder="Lama (tahun)" value="5">
+    </div>
+    <button class="btn" style="margin-top:12px" id="hitungBunga">Hitung</button>
+    <div class="kalku-hasil" id="hasilBunga" style="display:none"></div>
+  </div>
+</div></main>
+
+<footer>Ruang Ekonomi — MAN 3 Bogor</footer>
+
+<script>
+/* ---- Simulasi pasar ---- */
+(function(){
+  const svg=document.getElementById('chart'),NS='http://www.w3.org/2000/svg';
+  let d=0,s=0,P=40;
+  const X=q=>44+q/140*360, Y=p=>250-p/100*230;
+  function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.appendChild(e);return e}
+  function draw(){
+    svg.innerHTML='';
+    el('line',{x1:44,y1:20,x2:44,y2:250,class:'ax'});
+    el('line',{x1:44,y1:250,x2:404,y2:250,class:'ax'});
+    el('text',{x:44,y:12},'Harga');el('text',{x:372,y:274},'Jumlah');
+    const q1=Math.max(0,d),q2=Math.min(140,100+d);
+    el('line',{x1:X(q1),y1:Y(100+d-q1),x2:X(q2),y2:Y(100+d-q2),stroke:'var(--demand)','stroke-width':3.5,'stroke-linecap':'round'});
+    el('text',{x:X(q2)-4,y:Y(100+d-q2)-6,fill:'var(--demand)','text-anchor':'end'},'Permintaan');
+    const a=Math.max(0,s-20);
+    el('line',{x1:X(a),y1:Y((a+20-s)/2),x2:X(140),y2:Y((140+20-s)/2),stroke:'var(--supply)','stroke-width':3.5,'stroke-linecap':'round'});
+    el('text',{x:X(140)-4,y:Y((160-s)/2)-8,'text-anchor':'end'},'Penawaran');
+    const pe=(120+d-s)/3,qe=100+d-pe;
+    el('line',{x1:44,y1:Y(P),x2:404,y2:Y(P),stroke:'var(--gold)','stroke-width':2,'stroke-dasharray':'6 5'});
+    el('line',{x1:X(qe),y1:Y(pe),x2:X(qe),y2:250,class:'ax','stroke-dasharray':'3 4'});
+    el('circle',{cx:X(qe),cy:Y(pe),r:6,fill:'var(--gold)',stroke:'var(--ink)','stroke-width':1.5});
+    el('text',{x:X(qe)+10,y:Y(pe)+16},'Keseimbangan');
+    const qd=Math.max(0,100+d-P),qs=Math.max(0,2*P-20+s);
+    let msg;
+    if(Math.abs(qd-qs)<1)msg='Pasar seimbang: jumlah diminta = jumlah ditawarkan.';
+    else if(qd>qs)msg='Kekurangan '+Math.round(qd-qs)+' unit. Harga cenderung naik.';
+    else msg='Kelebihan '+Math.round(qs-qd)+' unit. Harga cenderung turun.';
+    document.getElementById('out').innerHTML=`Diminta <b>${Math.round(qd)}</b>, ditawarkan <b>${Math.round(qs)}</b>. ${msg}<br>Harga seimbang: Rp${pe.toFixed(1).replace('.',',')} rb, jumlah ${Math.round(qe)} unit.`;
+    document.getElementById('pv').textContent=P;
+  }
+  document.getElementById('p').oninput=e=>{P=+e.target.value;draw()};
+  document.querySelectorAll('.shifts button').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(k==='r'){d=0;s=0;P=40;document.getElementById('p').value=40}
+    else{const v=+b.dataset.v;k==='d'?d=Math.max(-20,Math.min(20,d+v)):s=Math.max(-20,Math.min(20,s+v))}
+    draw();
+  });
+  draw();
+})();
+
+/* ---- Kalkulator elastisitas ---- */
+document.getElementById('hitung').onclick=()=>{
+  const p1=+document.getElementById('p1').value,p2=+document.getElementById('p2').value;
+  const q1=+document.getElementById('q1').value,q2=+document.getElementById('q2').value;
+  if(!p1||!p2||!q1||!q2){alert('Isi semua kolom dengan angka bukan nol.');return;}
+  const dQ=(q2-q1)/((q1+q2)/2),dP=(p2-p1)/((p1+p2)/2);
+  const e=dQ/dP;
+  let jenis;
+  const ae=Math.abs(e);
+  if(ae>1)jenis='Elastis (barang sensitif terhadap harga)';
+  else if(ae<1)jenis='Inelastis (barang kurang sensitif terhadap harga)';
+  else jenis='Elastis uniter';
+  const h=document.getElementById('hasil');
+  h.style.display='block';
+  h.innerHTML=`Koefisien elastisitas: <b>${e.toFixed(2)}</b><br>Jenis: ${jenis}`;
+};
+
+/* ---- Kalkulator bunga majemuk ---- */
+document.getElementById('hitungBunga').onclick=()=>{
+  const m=+document.getElementById('modal').value,r=+document.getElementById('rate').value/100,t=+document.getElementById('tahun').value;
+  if(!m||!t){alert('Isi modal dan lama tahun.');return;}
+  const hasil=m*Math.pow(1+r,t);
+  const h=document.getElementById('hasilBunga');
+  h.style.display='block';
+  h.innerHTML=`Nilai akhir setelah ${t} tahun: <b>Rp${hasil.toLocaleString('id-ID',{maximumFractionDigits:0})}</b><br>Total bunga: Rp${(hasil-m).toLocaleString('id-ID',{maximumFractionDigits:0})}`;
+};
+</script>
+</body>
+</html>
