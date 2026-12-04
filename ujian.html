@@ -57,7 +57,7 @@ input[type=text],select{width:100%;font:400 1rem var(--body);padding:11px 12px;b
 </head>
 <body>
 <div class="wrap">
-  <div class="bar"><span class="brand">Ruang Ujian | MAN 3 Bogor</span><a href="index.html">Kembali ke materi</a></div>
+  <div class="bar"><span class="brand">Ruang Ujian | MAN 3 Bogor</span><a href="materi.html">Kembali ke materi</a></div>
 
   <!-- 1. MASUK -->
   <section class="card" id="sMasuk">
@@ -96,6 +96,7 @@ input[type=text],select{width:100%;font:400 1rem var(--body);padding:11px 12px;b
     <p class="sub" id="hnama"></p>
     <div class="score" id="skor"></div>
     <p id="hdet" style="margin:8px 0"></p>
+    <p class="sub" id="dbmsg"></p>
     <div class="acts">
       <button class="btn" id="salin">Salin hasil</button>
       <a class="btn ghost" id="wa" target="_blank" rel="noopener" style="text-decoration:none">Kirim lewat WhatsApp</a>
@@ -106,7 +107,10 @@ input[type=text],select{width:100%;font:400 1rem var(--body);padding:11px 12px;b
   </section>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
 /* ================= PENGATURAN GURU (ubah di sini) ================= */
 var CFG={
   JUDUL:'Ulangan Harian Ekonomi: Pasar dan Harga',
@@ -114,6 +118,26 @@ var CFG={
   DURASI:15,               // menit
   ACAK:true                // acak urutan soal dan pilihan
 };
+
+var firebaseConfig={
+  apiKey:"ISI_API_KEY",
+  authDomain:"economic-challenge.firebaseapp.com",
+  projectId:"economic-challenge",
+  storageBucket:"economic-challenge.firebasestorage.app",
+  messagingSenderId:"ISI_SENDER_ID",
+  appId:"ISI_APP_ID"
+};
+
+let db=null;
+try{
+  if(firebaseConfig.apiKey&&!firebaseConfig.apiKey.startsWith("ISI_")){
+    const app=initializeApp(firebaseConfig);
+    db=getFirestore(app);
+  }
+}catch(_){
+  db=null;
+}
+
 /* a = nomor jawaban benar (mulai dari 0), e = pembahasan */
 var BANK=[
  {q:'Penyebab utama munculnya masalah ekonomi adalah…',o:['Harga barang terlalu murah','Kebutuhan tidak terbatas sedangkan sumber daya terbatas','Terlalu banyak lembaga keuangan','Pajak yang rendah'],a:1,e:'Kelangkaan muncul karena kebutuhan manusia tak terbatas, sementara alat pemuas kebutuhan terbatas.'},
@@ -129,7 +153,7 @@ var BANK=[
 /* ================= MESIN UJIAN ================= */
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var EX=[],cur=0,ans=[],flag=[],endAt=0,tick=null,viol=0,running=false,peserta={};
+  var EX=[],cur=0,ans=[],flag=[],endAt=0,tick=null,viol=0,running=false,peserta={},sudahSimpan=false;
   function shuffle(a){a=a.slice();if(!CFG.ACAK)return a;for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
   function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
   function pad(n){return (n<10?'0':'')+n}
@@ -145,7 +169,7 @@ var BANK=[
     if(c.toUpperCase()!==CFG.KODE.toUpperCase()){$('err').textContent='Kode ujian salah. Tanyakan ke guru.';return}
     $('err').textContent='';peserta={nama:n,kelas:k};
     EX=shuffle(BANK.map(function(_,i){return i})).map(function(i){return {i:i,ord:shuffle(BANK[i].o.map(function(_,j){return j}))}});
-    ans=EX.map(function(){return -1});flag=EX.map(function(){return false});cur=0;viol=0;running=true;
+    ans=EX.map(function(){return -1});flag=EX.map(function(){return false});cur=0;viol=0;sudahSimpan=false;running=true;
     endAt=Date.now()+CFG.DURASI*60000;
     $('who').textContent=n+' | Kelas '+k;
     show('sUjian');draw();tick=setInterval(clock,500);clock();
@@ -202,6 +226,21 @@ var BANK=[
   });
   window.addEventListener('beforeunload',function(e){if(running){e.preventDefault();e.returnValue=''}});
 
+  async function simpanUjianFirestore(payload){
+    if(sudahSimpan)return;
+    sudahSimpan=true;
+    if(!db){
+      $('dbmsg').textContent='Konfigurasi Firebase belum diisi (hasil tetap tampil di layar).';
+      return;
+    }
+    try{
+      await addDoc(collection(db,'hasil_ujian'),payload);
+      $('dbmsg').textContent='Hasil ujian telah tersimpan ke Firestore.';
+    }catch(_){
+      $('dbmsg').textContent='Gagal menyimpan ke Firestore (periksa aturan/rules koleksi hasil_ujian).';
+    }
+  }
+
   function finish(){
     if(!running)return;running=false;clearInterval(tick);
     var benar=0,html='';
@@ -224,6 +263,17 @@ var BANK=[
       else{$('salinmsg').textContent='Gunakan tombol WhatsApp untuk mengirim hasil.'}
     };
     show('sHasil');
+    simpanUjianFirestore({
+      judulUjian:CFG.JUDUL,
+      kodeUjian:CFG.KODE,
+      nama:peserta.nama,
+      kelas:peserta.kelas,
+      nilai:nilai,
+      benar:benar,
+      total:EX.length,
+      pelanggaranTab:viol,
+      createdAt:serverTimestamp()
+    });
   }
 })();
 </script>
