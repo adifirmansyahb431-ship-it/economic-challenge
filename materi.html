@@ -2,111 +2,199 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Materi — Economic Challenge MAN 3 Bogor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Materi | Ruang Ekonomi MAN 3 Bogor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#F2F6F4;--surface:#FFF;--ink:#122220;--muted:#475C59;--line:#CCDAD6;--teal:#0E5A55;--teal-ink:#FFF;--gold:#E0A526;--soft:#E3EEEA;--head:"Bricolage Grotesque",sans-serif;--body:"Plus Jakarta Sans",sans-serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
-h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0 0 .4em}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px}
-.brand{font:800 1.15rem var(--head);text-decoration:none}
-.brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
-nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted)}
-nav a.active,nav a:hover{color:var(--teal);font-weight:700}
-main{padding:40px 0 60px}
-h1{font-size:clamp(1.8rem,4vw,2.6rem)}
-.intro{color:var(--muted);max-width:62ch;margin-bottom:28px}
-.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
-.tabs button{font:700 .95rem var(--body);padding:9px 18px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:18px 20px;cursor:pointer;transition:.15s}
-.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(14,90,85,.08)}
-.card h3{font-size:1.05rem;margin-bottom:6px}
-.card p{margin:0;color:var(--muted);font-size:.92rem}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
-.modal.open{display:flex}
-.modal-box{background:var(--surface);border-radius:14px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:26px}
-.modal-box h2{font-size:1.4rem;margin-bottom:10px}
-.modal-box p{color:var(--muted);margin:.6em 0}
-.modal-box ul{color:var(--muted);padding-left:1.2em}
-.modal-box .close{float:right;background:transparent;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:700}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem;text-align:center}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html">Economic Challenge<small>MAN 3 Bogor</small></a>
-  <nav><a href="index.html">Beranda</a><a class="active" href="materi.html">Materi</a><a href="kuis.html">Kuis</a><a href="ujian.html">Ruang Ujian</a><a href="media.html">Media</a></nav>
+  <a class="brand" href="index.html">Ruang Ekonomi<small>MAN 3 Bogor</small></a>
+  <nav aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="materi.html" aria-current="page">Materi</a><a href="kuis.html">Kuis</a><a href="ujian.html">Ruang Ujian</a><a href="media.html">Media</a></nav>
 </div></header>
-
-<main><div class="wrap">
+<main>
+<div class="pagehead"><div class="wrap">
   <h1>Materi pembelajaran</h1>
-  <p class="intro">Susunan materi mengikuti alur Kurikulum Merdeka. Klik tiap bab untuk membaca ringkasan singkat.</p>
-  <div class="tabs" role="tablist">
+  <p>Disusun mengikuti Capaian Pembelajaran Ekonomi Kurikulum Merdeka: Fase E untuk kelas X, Fase F untuk kelas XI dan XII. Klik tiap bab untuk membaca tujuan, ringkasan, dan istilah kunci.</p>
+</div></div>
+<section class="block"><div class="wrap">
+  <div class="tabs" role="tablist" aria-label="Pilih kelas">
     <button role="tab" aria-selected="true" data-kelas="X">Kelas X</button>
     <button role="tab" aria-selected="false" data-kelas="XI">Kelas XI</button>
     <button role="tab" aria-selected="false" data-kelas="XII">Kelas XII</button>
   </div>
   <div class="grid" id="grid"></div>
-</div></main>
+</div></section>
 
-<div class="modal" id="modal"><div class="modal-box">
-  <button class="close" onclick="document.getElementById('modal').classList.remove('open')">Tutup ✕</button>
+<section class="block line" id="dokumen"><div class="wrap">
+  <div class="dochead"><h2>Dokumen pembelajaran</h2><button class="btn ghost small" id="adminBtn" hidden>Masuk admin</button></div>
+  <p class="intro">Modul, ringkasan, dan latihan untuk <b id="docKelas">Kelas X</b>. Buka langsung atau unduh.</p>
+  <form class="panel form" id="loginForm" hidden>
+    <h3>Masuk admin</h3>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="current-password" required>
+    <p class="msg err" id="loginMsg" role="alert"></p>
+    <button class="btn" type="submit">Masuk</button> <button class="btn ghost" type="button" id="loginCancel">Batal</button>
+  </form>
+  <form class="panel form" id="uploadForm" hidden>
+    <div class="dochead"><h3>Unggah dokumen</h3><button class="btn ghost small" type="button" id="logoutBtn">Keluar</button></div>
+    <label for="judul">Judul dokumen</label><input id="judul" type="text" maxlength="150" required>
+    <label for="kls">Untuk kelas</label>
+    <select id="kls"><option>X</option><option>XI</option><option>XII</option><option>Semua</option></select>
+    <label for="berkas">Berkas (PDF, Word, PowerPoint, Excel; maks 10 MB)</label>
+    <input id="berkas" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" required>
+    <p class="msg" id="upMsg" role="status"></p>
+    <button class="btn" type="submit">Unggah</button>
+  </form>
+  <div class="docs" id="docs"></div>
+</div></section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-box">
+  <button class="close" id="closeBtn">Tutup ✕</button>
   <h2 id="mt"></h2>
   <div id="mc"></div>
 </div></div>
 
-
-
+<footer>
   <div class="wrap">
     &copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
-const M = {
-  X:[
-    {t:"Masalah Ekonomi",d:"Kelangkaan, kebutuhan, dan biaya peluang.",c:"<p><b>Kelangkaan</b> muncul karena kebutuhan manusia tidak terbatas sedangkan sumber daya terbatas. Setiap pilihan memiliki <b>biaya peluang</b>, yaitu nilai alternatif terbaik yang dikorbankan.</p><ul><li>Kebutuhan vs keinginan</li><li>Faktor produksi: alam, tenaga kerja, modal, kewirausahaan</li><li>Sistem ekonomi: tradisional, pasar, komando, campuran</li></ul>"},
-    {t:"Kegiatan Ekonomi",d:"Produksi, distribusi, konsumsi.",c:"<p><b>Produksi</b> menciptakan barang/jasa. <b>Distribusi</b> menyalurkan dari produsen ke konsumen. <b>Konsumsi</b> menggunakan barang/jasa untuk memenuhi kebutuhan.</p><ul><li>Pelaku: rumah tangga, perusahaan, pemerintah, luar negeri</li><li>Circular flow diagram</li></ul>"},
-    {t:"Permintaan & Penawaran",d:"Hukum permintaan, penawaran, keseimbangan.",c:"<p><b>Hukum permintaan:</b> harga naik → jumlah diminta turun. <b>Hukum penawaran:</b> harga naik → jumlah ditawarkan naik.</p><p><b>Keseimbangan pasar</b> terjadi saat jumlah diminta = jumlah ditawarkan (titik potong kurva D dan S).</p><ul><li>Faktor pergeseran: pendapatan, selera, harga barang lain, biaya produksi, teknologi</li></ul>"},
-    {t:"Pasar",d:"Persaingan sempurna dan tidak sempurna.",c:"<p><b>Pasar persaingan sempurna:</b> banyak penjual, produk homogen, harga ditentukan pasar.</p><p><b>Pasar tidak sempurna:</b> monopoli, oligopoli, persaingan monopolistik.</p><ul><li>Ciri tiap jenis pasar</li><li>Dampak bagi konsumen</li></ul>"}
-  ],
-  XI:[
-    {t:"Pendapatan Nasional",d:"PDB, PNB, pertumbuhan ekonomi.",c:"<p><b>PDB</b> = nilai barang/jasa akhir yang diproduksi dalam negeri. <b>PNB</b> memperhitungkan pendapatan warga di luar negeri.</p><ul><li>Rumus: Y = C + I + G + (X−M)</li><li>Pertumbuhan ekonomi = (PDBt − PDBt−1)/PDBt−1 × 100%</li></ul>"},
-    {t:"Inflasi & Pengangguran",d:"Penyebab, dampak, pengendalian.",c:"<p><b>Inflasi</b> = kenaikan harga umum terus-menerus. <b>Pengangguran</b> = angkatan kerja tanpa pekerjaan.</p><ul><li>Jenis inflasi: ringan, sedang, berat, hiperinflasi</li><li>Jenis pengangguran: friksional, struktural, siklikal</li><li>Kebijakan: fiskal & moneter</li></ul>"},
-    {t:"Kebijakan Fiskal & Moneter",d:"APBN, pajak, Bank Indonesia.",c:"<p><b>Fiskal:</b> pengaturan penerimaan (pajak) & belanja pemerintah. <b>Moneter:</b> pengaturan jumlah uang beredar oleh Bank Indonesia.</p><ul><li>Instrumen moneter: suku bunga, giro wajib minimum, operasi pasar terbuka</li></ul>"},
-    {t:"Lembaga Keuangan",d:"Bank, asuransi, pasar modal.",c:"<p>Lembaga keuangan menghimpun dan menyalurkan dana.</p><ul><li>Bank sentral, bank umum, BPR</li><li>Asuransi, dana pensiun, leasing</li><li>Pasar modal: saham, obligasi, reksa dana</li><li>Keuangan syariah: mudharabah, musyarakah, murabahah</li></ul>"}
-  ],
-  XII:[
-    {t:"Perdagangan Internasional",d:"Ekspor, impor, kurs.",c:"<p>Perdagangan internasional terjadi karena perbedaan sumber daya, teknologi, dan biaya produksi.</p><ul><li>Teori keunggulan absolut & komparatif</li><li>Neraca perdagangan</li><li>Kurs: tetap, mengambang, terkendali</li></ul>"},
-    {t:"Koperasi & Kewirausahaan",d:"Prinsip koperasi, usaha kecil.",c:"<p><b>Koperasi</b> berasaskan kekeluargaan dan gotong royong. Anggota adalah pemilik sekaligus pengguna jasa.</p><ul><li>Jenis: konsumsi, produksi, simpan pinjam</li><li>SHU dibagi berdasarkan jasa anggota</li><li>Merancang business model canvas</li></ul>"},
-    {t:"Akuntansi Dasar",d:"Persamaan, jurnal, laporan.",c:"<p><b>Persamaan akuntansi:</b> Aset = Liabilitas + Ekuitas.</p><ul><li>Siklus: transaksi → jurnal → buku besar → neraca saldo → laporan</li><li>Laporan: laba rugi, perubahan ekuitas, neraca, arus kas</li></ul>"},
-    {t:"Ekonomi Syariah",d:"Muamalah, zakat, wakaf.",c:"<p>Ekonomi syariah berlandaskan Al-Qur'an dan Hadis, bebas riba, gharar, dan maysir.</p><ul><li>Akad: murabahah, mudharabah, musyarakah, ijarah</li><li>Zakat, infak, sedekah, wakaf</li></ul>"}
-  ]
-};
-const grid=document.getElementById('grid'),modal=document.getElementById('modal'),mt=document.getElementById('mt'),mc=document.getElementById('mc');
-function render(k){
-  grid.innerHTML=M[k].map((x,i)=>`<div class="card" data-i="${i}"><h3>${x.t}</h3><p>${x.d}</p></div>`).join('');
+
+/* ===== MATERI (Fase E: kelas X, Fase F: kelas XI-XII) ===== */
+const M={
+X:[
+{t:"Kelangkaan dan Biaya Peluang",d:"Mengapa setiap orang harus memilih.",tp:["Menjelaskan kelangkaan sebagai inti masalah ekonomi","Menentukan biaya peluang dari pilihan sehari-hari"],r:"Kebutuhan manusia tidak terbatas, sedangkan sumber daya terbatas. Karena itu individu, usaha, dan pemerintah harus memilih berdasarkan skala prioritas. Setiap pilihan punya <b>biaya peluang</b>: nilai alternatif terbaik yang dikorbankan. Contoh: uang saku yang dipakai jajan berarti tidak jadi ditabung.",k:["kelangkaan","kebutuhan","skala prioritas","biaya peluang"]},
+{t:"Pelaku dan Sistem Ekonomi",d:"Siapa berperan, bagaimana negara mengaturnya.",tp:["Mengidentifikasi pelaku ekonomi dan perannya","Membandingkan sistem ekonomi"],r:"Rumah tangga, perusahaan, pemerintah, dan masyarakat luar negeri terhubung lewat aliran barang, jasa, dan uang (<b>circular flow</b>). Tiap negara memilih sistem ekonomi (tradisional, pasar, terpusat, atau campuran) untuk menjawab apa, bagaimana, dan untuk siapa barang diproduksi. Indonesia berpegang pada Pasal 33 UUD 1945 dengan ciri campuran.",k:["circular flow","sistem ekonomi","ekonomi campuran","faktor produksi"]},
+{t:"Permintaan, Penawaran, dan Keseimbangan",d:"Bagaimana harga terbentuk di pasar.",tp:["Menjelaskan hukum permintaan dan penawaran","Menentukan harga keseimbangan dan menganalisis pergeseran kurva"],r:"<b>Hukum permintaan</b>: harga naik, jumlah diminta turun (hal lain tetap). <b>Hukum penawaran</b>: harga naik, jumlah ditawarkan naik. Harga keseimbangan ada di titik potong kedua kurva. Perubahan harga menggerakkan titik sepanjang kurva, sedangkan perubahan pendapatan, selera, atau biaya produksi menggeser kurvanya. Coba di <a href=\"index.html\">simulasi Beranda</a>.",k:["ceteris paribus","harga keseimbangan","kelebihan penawaran","pergeseran kurva"]},
+{t:"Pasar dan Elastisitas",d:"Struktur pasar dan kepekaan terhadap harga.",tp:["Membedakan struktur pasar","Menghitung dan menafsirkan elastisitas harga"],r:"Pasar persaingan sempurna ditandai banyak penjual dan produk homogen. Monopoli, oligopoli, dan persaingan monopolistik termasuk pasar tidak sempurna. <b>Elastisitas harga</b> mengukur kepekaan jumlah diminta terhadap harga: elastis jika |E| &gt; 1, inelastis jika |E| &lt; 1. Hitung langsung di <a href=\"media.html\">kalkulator elastisitas</a>.",k:["persaingan sempurna","monopoli","oligopoli","elastisitas"]},
+{t:"Uang dan Lembaga Keuangan",d:"Fungsi uang dan pembayaran digital.",tp:["Menjelaskan fungsi dan jenis uang","Mengenal lembaga keuangan, termasuk pembayaran digital"],r:"Uang berfungsi sebagai alat tukar, satuan hitung, dan penyimpan nilai. Lembaga keuangan terdiri atas bank dan non-bank (asuransi, pegadaian, pasar modal, koperasi). Pembayaran kini banyak memakai uang elektronik dan QRIS, sehingga literasi keuangan digital menjadi penting.",k:["alat tukar","bank sentral","uang elektronik","QRIS"]},
+{t:"Koperasi dan Kewirausahaan",d:"Usaha bersama dan merancang ide usaha.",tp:["Menjelaskan prinsip koperasi","Merancang ide usaha sederhana"],r:"Koperasi berasaskan kekeluargaan; anggota adalah pemilik sekaligus pengguna jasa, dan <b>sisa hasil usaha (SHU)</b> dibagi menurut jasa anggota. Wirausaha melihat peluang, mengelola risiko, dan menciptakan nilai. Rancang ide usaha dengan business model canvas, dimulai dari masalah pelanggan.",k:["SHU","wirausaha","UMKM","business model canvas"]}
+],
+XI:[
+{t:"Perilaku Konsumen dan Produsen",d:"Memilih untuk memaksimalkan kepuasan dan laba.",tp:["Menjelaskan perilaku konsumen dan produsen","Menghitung biaya dan keuntungan usaha"],r:"Konsumen memilih barang untuk memaksimalkan kepuasan (<b>utilitas</b>) dengan anggaran terbatas. Produsen memilih jumlah produksi untuk memaksimalkan laba: laba = pendapatan total − biaya total. Menurut <b>law of diminishing returns</b>, tambahan input pada akhirnya memberi tambahan output yang makin kecil.",k:["utilitas","anggaran","biaya tetap","biaya variabel"]},
+{t:"Pendapatan Nasional",d:"Mengukur besarnya perekonomian.",tp:["Membedakan PDB, PNB, dan pendapatan per kapita","Menghitung pendapatan nasional dengan tiga pendekatan"],r:"PDB mengukur nilai barang dan jasa akhir yang dihasilkan di dalam negeri pada satu periode. Tiga pendekatan: produksi, pendapatan, dan pengeluaran, dengan <b>Y = C + I + G + (X − M)</b>. Pendapatan per kapita = pendapatan nasional ÷ jumlah penduduk.",k:["PDB","PNB","pendekatan pengeluaran","pendapatan per kapita"]},
+{t:"Pertumbuhan Ekonomi dan Ketimpangan",d:"Tumbuh belum tentu merata.",tp:["Menghitung laju pertumbuhan ekonomi","Menganalisis ketimpangan distribusi pendapatan"],r:"Pertumbuhan ekonomi = (PDB tahun ini − PDB tahun lalu) ÷ PDB tahun lalu × 100%, sebaiknya dengan PDB harga konstan. Pertumbuhan tinggi belum tentu merata, sehingga ketimpangan diukur dengan kurva Lorenz dan <b>rasio Gini</b> (0 = merata sempurna, 1 = timpang sempurna).",k:["harga konstan","kurva Lorenz","rasio Gini","pembangunan ekonomi"]},
+{t:"Permintaan dan Penawaran Agregat",d:"Harga umum dan output nasional.",tp:["Menjelaskan AD dan AS","Menganalisis dampak guncangan terhadap harga dan output"],r:"Permintaan agregat (AD) adalah total pengeluaran semua pelaku pada tingkat harga umum tertentu; penawaran agregat (AS) adalah total output yang ditawarkan. Titik potongnya menentukan harga umum dan output nasional. Kenaikan belanja pemerintah menggeser AD ke kanan; kenaikan biaya energi menggeser AS ke kiri.",k:["AD","AS","harga umum","guncangan penawaran"]},
+{t:"Pengangguran dan Inflasi",d:"Dua masalah utama ekonomi makro.",tp:["Mengidentifikasi jenis pengangguran","Menghitung inflasi dan menjelaskan dampaknya"],r:"Pengangguran dibedakan menjadi friksional, struktural, siklikal, dan musiman. Tingkat pengangguran terbuka = pengangguran ÷ angkatan kerja × 100%. <b>Inflasi</b> dihitung dari perubahan Indeks Harga Konsumen: (IHK<sub>t</sub> − IHK<sub>t−1</sub>) ÷ IHK<sub>t−1</sub> × 100%. Penyebabnya bisa tarikan permintaan (demand pull) atau dorongan biaya (cost push).",k:["angkatan kerja","IHK","demand pull","cost push"]},
+{t:"Pasar Uang dan Kebijakan Moneter",d:"Peran Bank Indonesia.",tp:["Menjelaskan jumlah uang beredar","Menganalisis instrumen kebijakan moneter"],r:"Bank Indonesia mengatur jumlah uang beredar untuk menjaga stabilitas harga dan nilai rupiah. Instrumen moneter: suku bunga acuan, operasi pasar terbuka, giro wajib minimum, dan kebijakan makroprudensial. Kebijakan kontraktif menekan inflasi, tetapi dapat memperlambat pertumbuhan.",k:["suku bunga acuan","operasi pasar terbuka","giro wajib minimum","kebijakan kontraktif"]}
+],
+XII:[
+{t:"Kebijakan Fiskal, APBN, dan Pajak",d:"Anggaran negara dan daerah.",tp:["Menganalisis struktur APBN dan APBD","Menjelaskan fungsi dan jenis pajak"],r:"APBN memuat pendapatan negara (terutama pajak), belanja, dan pembiayaan; APBD berlaku untuk daerah. Kebijakan fiskal <b>ekspansif</b> (belanja naik atau pajak turun) mendorong ekonomi, sedangkan <b>kontraktif</b> menahan inflasi. Pajak berfungsi anggaran, mengatur, stabilisasi, dan redistribusi; menurut cara pemungutan ada pajak langsung dan tidak langsung.",k:["APBN","defisit","pajak langsung","fiskal ekspansif"]},
+{t:"Perdagangan Internasional",d:"Mengapa negara berdagang dan hambatannya.",tp:["Menjelaskan sebab dan manfaat perdagangan internasional","Menganalisis hambatan dan kebijakan perdagangan"],r:"Negara berdagang karena perbedaan sumber daya, teknologi, dan biaya. Teori keunggulan absolut (Adam Smith) dan komparatif (David Ricardo) menjelaskan keuntungan spesialisasi. Hambatan berupa tarif, kuota, subsidi, dan larangan impor; proteksi melindungi industri dalam negeri tetapi dapat menaikkan harga bagi konsumen.",k:["keunggulan komparatif","tarif","kuota","proteksi"]},
+{t:"Neraca Pembayaran, Kurs, dan Perjanjian Dagang",d:"Transaksi dengan luar negeri.",tp:["Menafsirkan neraca pembayaran","Menjelaskan kurs dan kerja sama ekonomi internasional"],r:"Neraca pembayaran mencatat transaksi dengan luar negeri: transaksi berjalan serta transaksi modal dan finansial. Kurs adalah harga satu mata uang dalam mata uang lain; rupiah menguat (apresiasi) membuat impor lebih murah dan ekspor lebih mahal bagi pembeli luar negeri. Kerja sama seperti ASEAN, WTO, dan perjanjian perdagangan bebas membuka pasar tetapi menuntut kesiapan produsen.",k:["transaksi berjalan","kurs","apresiasi","WTO"]},
+{t:"Akuntansi Dasar dan Laporan Keuangan",d:"Mencatat transaksi usaha.",tp:["Menerapkan persamaan dasar akuntansi","Menyusun laporan keuangan sederhana"],r:"Persamaan dasar: <b>Aset = Liabilitas + Ekuitas</b>. Setiap transaksi dicatat dalam jurnal (debit dan kredit), dipindah ke buku besar, lalu disusun menjadi neraca saldo dan laporan keuangan: laba rugi, perubahan ekuitas, posisi keuangan, dan arus kas. Contoh: membeli perlengkapan tunai menambah aset perlengkapan dan mengurangi aset kas.",k:["aset","liabilitas","ekuitas","jurnal"]},
+{t:"Literasi Ekonomi dan Keuangan Digital",d:"Bijak memakai layanan keuangan digital.",tp:["Menilai produk keuangan digital","Mengenali risiko penipuan dan investasi bodong"],r:"Dompet digital, QRIS, fintech, dan investasi daring memudahkan transaksi tetapi menuntut kehati-hatian. Periksa izin penyelenggara di OJK, pahami risiko serta imbal hasil yang wajar, dan waspadai janji untung besar tanpa risiko serta pinjaman daring ilegal. Jaga data pribadi, kata sandi, dan kode OTP.",k:["OJK","fintech","investasi bodong","OTP"]},
+{t:"Ekonomi Syariah (pengayaan madrasah)",d:"Prinsip muamalah, akad, zakat, dan wakaf.",tp:["Menjelaskan prinsip muamalah","Mengenal akad serta instrumen zakat dan wakaf"],r:"Ekonomi syariah menjauhi riba, gharar, dan maysir. Akad yang umum: <b>murabahah</b> (jual beli dengan margin), <b>mudharabah</b> (bagi hasil pemodal dan pengelola), <b>musyarakah</b> (kemitraan modal), dan <b>ijarah</b> (sewa). Zakat, infak, sedekah, dan wakaf berperan dalam pemerataan kesejahteraan.",k:["riba","murabahah","mudharabah","wakaf"]}
+]};
+const $=id=>document.getElementById(id);
+const grid=$('grid'),modal=$('modal'),mt=$('mt'),mc=$('mc'),closeBtn=$('closeBtn');
+let kelas='X',lastCard=null;
+function closeModal(){modal.classList.remove('open');if(lastCard)lastCard.focus()}
+function render(){
+  grid.innerHTML=M[kelas].map((x,i)=>`<button type="button" class="card" data-i="${i}"><h3>${x.t}</h3><p>${x.d}</p></button>`).join('');
   grid.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
-    const d=M[k][+c.dataset.i];mt.textContent=d.t;mc.innerHTML=d.c;modal.classList.add('open');
+    const d=M[kelas][+c.dataset.i];lastCard=c;mt.textContent=d.t;
+    mc.innerHTML='<h4>Tujuan pembelajaran</h4><ul>'+d.tp.map(t=>'<li>'+t+'</li>').join('')+'</ul><h4>Ringkasan</h4><p>'+d.r+'</p><h4>Istilah kunci</h4><div class="chips">'+d.k.map(k=>'<span>'+k+'</span>').join('')+'</div>';
+    modal.classList.add('open');closeBtn.focus();
   });
+  $('docKelas').textContent='Kelas '+kelas;renderDocs();
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render(b.dataset.kelas);
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));kelas=b.dataset.kelas;render();
 });
-render('X');
-modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open')};
-  <footer>
-  <div class="wrap">
-    &copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.
-  </div>
-</footer>
+closeBtn.onclick=closeModal;
+modal.onclick=e=>{if(e.target===modal)closeModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal()});
+
+/* ===== DOKUMEN (Supabase) ===== */
+const cfg=window.SITE_CONFIG||{};
+const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+let docs=[],isAdmin=false,docsErr=false;
+const BUCKET='materi';
+const url=(p,dl)=>sb.storage.from(BUCKET).getPublicUrl(p,dl?{download:dl}:undefined).data.publicUrl;
+const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round((b||0)/1024))+' KB';
+const tgl=s=>new Date(s).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+function say(id,t,err){const e=$(id);e.textContent=t||'';e.classList.toggle('err',!!err)}
+function renderDocs(){
+  const box=$('docs');box.innerHTML='';
+  const empty=t=>{const p=document.createElement('p');p.className='empty';p.textContent=t;box.appendChild(p)};
+  if(!sb)return empty('Dokumen belum diaktifkan. Guru perlu mengisi config.js terlebih dahulu.');
+  if(docsErr)return empty('Daftar dokumen belum bisa dimuat. Coba muat ulang halaman.');
+  const list=docs.filter(d=>d.kelas===kelas||d.kelas==='Semua');
+  if(!list.length)return empty('Belum ada dokumen untuk kelas ini.');
+  list.forEach(d=>{
+    const r=document.createElement('div');r.className='doc';
+    const i=document.createElement('div');i.className='info';
+    const b=document.createElement('b');b.textContent=d.judul;
+    const s=document.createElement('small');
+    s.textContent=(d.nama_file.split('.').pop()||'').toUpperCase()+' · '+fmt(d.ukuran)+' · '+(d.kelas==='Semua'?'Semua kelas':'Kelas '+d.kelas)+' · '+tgl(d.created_at);
+    i.append(b,s);
+    const a=document.createElement('div');a.className='act';
+    const v=document.createElement('a');v.className='btn ghost small';v.textContent='Buka';v.href=url(d.path);v.target='_blank';v.rel='noopener';
+    const u=document.createElement('a');u.className='btn small';u.textContent='Unduh';u.href=url(d.path,d.nama_file);
+    a.append(v,u);
+    if(isAdmin){const x=document.createElement('button');x.className='btn danger small';x.type='button';x.textContent='Hapus';x.onclick=()=>hapus(d);a.append(x)}
+    r.append(i,a);box.appendChild(r);
+  });
+}
+async function loadDocs(){
+  const {data,error}=await sb.from('dokumen').select('*').order('created_at',{ascending:false});
+  docsErr=!!error;docs=data||[];renderDocs();
+}
+async function hapus(d){
+  if(!confirm('Hapus dokumen "'+d.judul+'"?'))return;
+  const r1=await sb.storage.from(BUCKET).remove([d.path]);
+  if(r1.error){alert('Gagal menghapus berkas: '+r1.error.message);return}
+  const r2=await sb.from('dokumen').delete().eq('id',d.id);
+  if(r2.error){alert('Gagal menghapus data: '+r2.error.message);return}
+  loadDocs();
+}
+async function cekAdmin(){
+  const {data:{session}}=await sb.auth.getSession();
+  isAdmin=false;
+  if(session){
+    const {data}=await sb.from('admins').select('user_id').maybeSingle();
+    isAdmin=!!data;
+    if(!isAdmin){await sb.auth.signOut();say('loginMsg','Akun ini bukan admin.',true)}
+  }
+  $('uploadForm').hidden=!isAdmin;$('loginForm').hidden=true;
+  $('adminBtn').hidden=isAdmin;renderDocs();
+}
+if(sb){
+  $('adminBtn').hidden=false;
+  $('adminBtn').onclick=()=>{$('loginForm').hidden=false;$('em').focus()};
+  $('loginCancel').onclick=()=>{$('loginForm').hidden=true;say('loginMsg','')};
+  $('loginForm').onsubmit=async e=>{
+    e.preventDefault();say('loginMsg','Memeriksa…');
+    const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+    if(error){say('loginMsg','Email atau kata sandi salah.',true);return}
+    $('pw').value='';say('loginMsg','');await cekAdmin();
+  };
+  $('logoutBtn').onclick=async()=>{await sb.auth.signOut();isAdmin=false;$('uploadForm').hidden=true;$('adminBtn').hidden=false;renderDocs()};
+  $('uploadForm').onsubmit=async e=>{
+    e.preventDefault();
+    const f=$('berkas').files[0],judul=$('judul').value.trim();
+    if(!f||judul.length<3){say('upMsg','Isi judul dan pilih berkas.',true);return}
+    if(f.size>10*1024*1024){say('upMsg','Ukuran berkas maksimal 10 MB.',true);return}
+    say('upMsg','Mengunggah…');
+    const path=Date.now()+'-'+f.name.replace(/[^\w.\-]+/g,'_');
+    const up=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||undefined});
+    if(up.error){say('upMsg','Gagal mengunggah: '+up.error.message,true);return}
+    const ins=await sb.from('dokumen').insert({judul,kelas:$('kls').value,path,nama_file:f.name,ukuran:f.size});
+    if(ins.error){await sb.storage.from(BUCKET).remove([path]);say('upMsg','Gagal menyimpan data: '+ins.error.message,true);return}
+    $('uploadForm').reset();say('upMsg','Dokumen berhasil diunggah.');loadDocs();
+  };
+  cekAdmin();loadDocs();
+}
+render();
 </script>
 </body>
 </html>
