@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Materi | Economic Challenge MAN 3 Bogor</title>
+<title>Materi Siswa | Economic Challenge MAN 3 Bogor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,13 +12,21 @@
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html">Economic Challenge<small>MAN 3 Bogor</small></a>
-  <nav aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="materi.html" aria-current="page">Materi</a><a href="kuis.html">Kuis</a><a href="ujian.html">Ruang Ujian</a><a href="media.html">Media</a></nav>
+  <nav aria-label="Navigasi utama">
+    <a href="index.html">Beranda</a>
+    <a href="materi.html" aria-current="page">Materi</a>
+    <a href="kuis.html">Kuis</a>
+    <a href="ujian.html">Ruang Ujian</a>
+    <a href="media.html">Media</a>
+  </nav>
 </div></header>
+
 <main>
 <div class="pagehead"><div class="wrap">
   <h1>Materi pembelajaran</h1>
   <p>Disusun mengikuti Capaian Pembelajaran Ekonomi Kurikulum Merdeka: Fase E untuk kelas X, Fase F untuk kelas XI dan XII. Klik tiap bab untuk membaca tujuan, ringkasan, dan istilah kunci.</p>
 </div></div>
+
 <section class="block"><div class="wrap">
   <div class="tabs" role="tablist" aria-label="Pilih kelas">
     <button role="tab" aria-selected="true" data-kelas="X">Kelas X</button>
@@ -32,6 +40,12 @@
   <h2>Dokumen pembelajaran</h2>
   <p class="intro">Modul, ringkasan, dan latihan untuk <b id="docKelas">Kelas X</b>. Buka langsung atau unduh.</p>
   <div class="docs" id="docs"></div>
+</div></section>
+
+<section class="block line" id="video-section"><div class="wrap">
+  <h2>Video pembelajaran</h2>
+  <p class="intro">Penjelasan konsep dan pembahasan soal untuk <b id="vidKelas">Kelas X</b>.</p>
+  <div class="grid" id="videos"></div>
 </div></section>
 </main>
 
@@ -50,7 +64,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-
 /* ===== MATERI (Fase E: kelas X, Fase F: kelas XI-XII) ===== */
 const M={
 X:[
@@ -77,23 +90,29 @@ XII:[
 {t:"Literasi Ekonomi dan Keuangan Digital",d:"Bijak memakai layanan keuangan digital.",tp:["Menilai produk keuangan digital","Mengenali risiko penipuan dan investasi bodong"],r:"Dompet digital, QRIS, fintech, dan investasi daring memudahkan transaksi tetapi menuntut kehati-hatian. Periksa izin penyelenggara di OJK, pahami risiko serta imbal hasil yang wajar, dan waspadai janji untung besar tanpa risiko serta pinjaman daring ilegal. Jaga data pribadi, kata sandi, dan kode OTP.",k:["OJK","fintech","investasi bodong","OTP"]},
 {t:"Ekonomi Syariah (pengayaan madrasah)",d:"Prinsip muamalah, akad, zakat, dan wakaf.",tp:["Menjelaskan prinsip muamalah","Mengenal akad serta instrumen zakat dan wakaf"],r:"Ekonomi syariah menjauhi riba, gharar, dan maysir. Akad yang umum: <b>murabahah</b> (jual beli dengan margin), <b>mudharabah</b> (bagi hasil pemodal dan pengelola), <b>musyarakah</b> (kemitraan modal), dan <b>ijarah</b> (sewa). Zakat, infak, sedekah, dan wakaf berperan dalam pemerataan kesejahteraan.",k:["riba","murabahah","mudharabah","wakaf"]}
 ]};
+
 const $=id=>document.getElementById(id);
 const cfg=window.SITE_CONFIG||{};
 const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const BUCKET='materi';
 const grid=$('grid'),modal=$('modal'),mt=$('mt'),mc=$('mc'),closeBtn=$('closeBtn');
-let kelas='X',lastCard=null,docs=[],babs=[],docsErr=false;
+let kelas='X',lastCard=null,docs=[],babs=[],vids=[],docsErr=false,vidsErr=false;
+
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const para=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
 const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const commas=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 
-/* ----- Materi ----- */
 function items(){
-  const extra=babs.filter(b=>b.kelas===kelas).map(b=>({t:b.judul,d:b.deskripsi||'Materi tambahan dari guru.',tp:lines(b.tujuan),r:para(b.ringkasan),k:commas(b.istilah),extra:b}));
+  const extra=babs.filter(b=>b.kelas===kelas).map(b=>({
+    t:b.judul,d:b.deskripsi||'Materi tambahan dari guru.',
+    tp:lines(b.tujuan),r:para(b.ringkasan),k:commas(b.istilah),extra:b
+  }));
   return M[kelas].concat(extra);
 }
+
 function closeModal(){modal.classList.remove('open');if(lastCard)lastCard.focus()}
+
 function render(){
   const list=items();
   grid.innerHTML=list.map((x,i)=>`<button type="button" class="card" data-i="${i}"><h3>${esc(x.t)}${x.extra?'<span class="badge">Tambahan guru</span>':''}</h3><p>${esc(x.d)}</p></button>`).join('');
@@ -106,10 +125,15 @@ function render(){
     mc.innerHTML=h;
     modal.classList.add('open');closeBtn.focus();
   });
-  $('docKelas').textContent='Kelas '+kelas;renderDocs();
+  $('docKelas').textContent='Kelas '+kelas;
+  $('vidKelas').textContent='Kelas '+kelas;
+  renderDocs();
+  renderVideos();
 }
+
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));kelas=b.dataset.kelas;render();
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  kelas=b.dataset.kelas;render();
 });
 closeBtn.onclick=closeModal;
 modal.onclick=e=>{if(e.target===modal)closeModal()};
@@ -119,10 +143,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
 const url=(p,dl)=>sb.storage.from(BUCKET).getPublicUrl(p,dl?{download:dl}:undefined).data.publicUrl;
 const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round((b||0)/1024))+' KB';
 const tgl=s=>new Date(s).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+
 function renderDocs(){
   const box=$('docs');box.innerHTML='';
   const empty=t=>{const p=document.createElement('p');p.className='empty';p.textContent=t;box.appendChild(p)};
-  if(!sb)return empty('Dokumen belum diaktifkan. Guru perlu mengisi config.js terlebih dahulu.');
+  if(!sb)return empty('Dokumen belum diaktifkan.');
   if(docsErr)return empty('Daftar dokumen belum bisa dimuat. Coba muat ulang halaman.');
   const list=docs.filter(d=>d.kelas===kelas||d.kelas==='Semua');
   if(!list.length)return empty('Belum ada dokumen untuk kelas ini.');
@@ -136,10 +161,40 @@ function renderDocs(){
     const a=document.createElement('div');a.className='act';
     const v=document.createElement('a');v.className='btn ghost small';v.textContent='Buka';v.href=url(d.path);v.target='_blank';v.rel='noopener';
     const u=document.createElement('a');u.className='btn small';u.textContent='Unduh';u.href=url(d.path,d.nama_file);
-    a.append(v,u);
-    r.append(i,a);box.appendChild(r);
+    a.append(v,u);r.append(i,a);box.appendChild(r);
   });
 }
+
+/* ----- Video ----- */
+function getYouTubeId(u){
+  if(!u)return null;
+  const m=String(u).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m?m[1]:null;
+}
+
+function renderVideos(){
+  const box=$('videos');box.innerHTML='';
+  const empty=t=>{const p=document.createElement('p');p.className='empty';p.textContent=t;box.appendChild(p)};
+  if(!sb)return empty('Video pembelajaran belum diaktifkan.');
+  if(vidsErr)return empty('Daftar video belum bisa dimuat. Coba muat ulang halaman.');
+  const list=vids.filter(v=>v.kelas===kelas||v.kelas==='Semua');
+  if(!list.length)return empty('Belum ada video pembelajaran untuk kelas ini.');
+
+  list.forEach(v=>{
+    const card=document.createElement('div');
+    card.className='card';
+    const ytId=getYouTubeId(v.video_url);
+    let mediaHtml='';
+    if(ytId){
+      mediaHtml=`<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;margin-bottom:.75rem"><iframe src="https://www.youtube.com/embed/${esc(ytId)}" title="${esc(v.judul)}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allowfullscreen loading="lazy"></iframe></div>`;
+    } else if(v.video_url){
+      mediaHtml=`<video controls preload="metadata" src="${esc(v.video_url)}" style="width:100%;border-radius:10px;margin-bottom:.75rem;max-height:260px;background:#000"></video>`;
+    }
+    card.innerHTML=`${mediaHtml}<h3>${esc(v.judul)}</h3><p>${esc(v.deskripsi||'Video pembelajaran ekonomi.')}</p>`;
+    box.appendChild(card);
+  });
+}
+
 async function loadDocs(){
   const {data,error}=await sb.from('dokumen').select('*').order('created_at',{ascending:false});
   docsErr=!!error;docs=data||[];renderDocs();
@@ -148,7 +203,12 @@ async function loadBabs(){
   const {data,error}=await sb.from('bab').select('*').order('created_at',{ascending:true});
   babs=error?[]:(data||[]);render();
 }
-if(sb){loadDocs();loadBabs()}
+async function loadVids(){
+  const {data,error}=await sb.from('video_materi').select('*').order('created_at',{ascending:false});
+  vidsErr=!!error;vids=data||[];renderVideos();
+}
+
+if(sb){loadDocs();loadBabs();loadVids()}
 render();
 </script>
 </body>
