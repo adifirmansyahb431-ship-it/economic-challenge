@@ -1,0 +1,20 @@
+create table if not exists public.video_materi (
+  id uuid primary key default gen_random_uuid(),
+  judul text not null,
+  kelas text not null default 'Semua',
+  video_url text,
+  storage_path text,
+  deskripsi text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.video_materi enable row level security;
+
+create policy "Baca video publik"
+on public.video_materi for select
+using (true);
+
+create policy "Admin kelola video"
+on public.video_materi for all
+using (exists (select 1 from public.admins where user_id = auth.uid()))
+with check (exists (select 1 from public.admins where user_id = auth.uid()));
