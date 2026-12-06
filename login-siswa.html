@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Login Siswa | Economic Challenge MAN 3 Bogor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">Economic Challenge<small>MAN 3 Bogor</small></a>
+  <nav aria-label="Navigasi utama">
+    <a href="index.html">Beranda</a>
+    <a href="materi.html">Materi</a>
+    <a href="kuis.html">Kuis</a>
+    <a href="ujian.html">Ruang Ujian</a>
+    <a href="media.html">Media</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="pagehead"><div class="wrap">
+  <h1>Login Siswa</h1>
+  <p>Masuk menggunakan NISN dan kata sandi untuk mengikuti kuis dan ujian.</p>
+</div></div>
+
+<section class="block"><div class="wrap">
+  <p class="empty" id="setupNote" hidden>Konfigurasi Firebase belum aktif.</p>
+
+  <div class="panel form" id="statusBox" hidden>
+    <h3>Status sesi siswa</h3>
+    <p id="sessionInfo"></p>
+    <a class="btn small" href="kuis.html">Ke halaman kuis</a>
+    <button class="btn ghost small" type="button" id="logoutBtn">Keluar</button>
+  </div>
+
+  <form class="panel form" id="loginForm">
+    <h3>Masuk akun siswa</h3>
+    <label for="nisn">NISN</label>
+    <input id="nisn" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digit NISN" autocomplete="username" required>
+    <label for="pw">Kata sandi</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p class="msg" id="loginMsg" role="status"></p>
+    <button class="btn" type="submit" id="submitBtn">Masuk</button>
+    <a class="btn ghost" href="login.html">Login Admin</a>
+  </form>
+</div></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    &copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.
+  </div>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCpbKg1f0pwKq_406TSi_3X9YEz80Re2Ow",
+  authDomain: "economic-challange.firebaseapp.com",
+  projectId: "economic-challange",
+  storageBucket: "economic-challange.firebasestorage.app",
+  messagingSenderId: "684751332626",
+  appId: "1:684751332626:web:802fc825b340055901ffcb",
+  measurementId: "G-DWYSQ693FB"
+};
+
+function say(t, err) {
+  const e = $('loginMsg');
+  e.textContent = t || '';
+  e.classList.toggle('err', !!err);
+}
+
+// Sederhana: hash SHA-256 via Web Crypto
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function showLoggedIn(nama, nisn) {
+  $('loginForm').hidden = true;
+  $('statusBox').hidden = false;
+  $('sessionInfo').textContent = 'Anda sudah masuk sebagai ' + nama + ' (NISN ' + nisn + ').';
+}
+
+function showLoggedOut() {
+  $('statusBox').hidden = true;
+  $('loginForm').hidden = false;
+}
+
+let db;
+try {
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) throw new Error("Konfigurasi Firebase belum lengkap");
+  initializeApp(firebaseConfig);
+  db = getFirestore();
+} catch (e) {
+  $('setupNote').hidden = false;
+  $('submitBtn').disabled = true;
+}
+
+if (db) {
+  // Cek sesi tersimpan
+  const saved = sessionStorage.getItem('siswaSession');
+  if (saved) {
+    try {
+      const s = JSON.parse(saved);
+      showLoggedIn(s.nama, s.nisn);
+    } catch (_) {}
+  }
+
+  $('loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    $('submitBtn').disabled = true;
+    say('Memeriksa akun…');
+
+    const nisn = $('nisn').value.trim();
+    const pw = $('pw').value;
+
+    if (!/^\d{10}$/.test(nisn)) {
+      $('submitBtn').disabled = false;
+      say('NISN harus 10 digit angka.', true);
+      return;
+    }
+
+    try {
+      const snap = await getDoc(doc(db, 'siswa', nisn));
+      if (!snap.exists()) {
+        $('submitBtn').disabled = false;
+        say('NISN tidak terdaftar.', true);
+        return;
+      }
+      const data = snap.data();
+      if (data.aktif === false) {
+        $('submitBtn').disabled = false;
+        say('Akun siswa tidak aktif. Hubungi admin.', true);
+        return;
+      }
+      const hashed = await sha256(pw);
+      if (data.password !== hashed) {
+        $('submitBtn').disabled = false;
+        say('Kata sandi salah.', true);
+        return;
+      }
+      sessionStorage.setItem('siswaSession', JSON.stringify({
+        nisn, nama: data.nama || '-', kelas: data.kelas || '-'
+      }));
+      $('pw').value = '';
+      $('submitBtn').disabled = false;
+      say('Berhasil masuk. Mengarahkan ke halaman kuis…', false);
+      setTimeout(() => { window.location.href = 'kuis.html'; }, 500);
+    } catch (err) {
+      $('submitBtn').disabled = false;
+      say('Gagal login: ' + err.message, true);
+    }
+  };
+
+  $('logoutBtn').onclick = () => {
+    sessionStorage.removeItem('siswaSession');
+    say('');
+    showLoggedOut();
+    $('nisn').focus();
+  };
+}
+</script>
+</body>
+</html>
