@@ -23,7 +23,7 @@
 
 <main>
 <div class="pagehead"><div class="wrap">
-  <h1>Login admin</h1>
+  <h1>Login Admin</h1>
   <p>Masuk menggunakan akun guru/admin untuk mengelola materi pembelajaran dan dokumen di MAN 3 Bogor.</p>
 </div></div>
 
@@ -45,7 +45,7 @@
     <input id="pw" type="password" autocomplete="current-password" required>
     <p class="msg" id="loginMsg" role="status"></p>
     <button class="btn" type="submit" id="submitBtn">Masuk</button>
-    <a class="btn ghost" href="materi.html">Kembali ke materi</a>
+    <a class="btn ghost" href="login-siswa.html">Login Siswa (NISN)</a>
   </form>
 </div></section>
 </main>
@@ -59,16 +59,9 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  getDoc
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 
@@ -122,12 +115,7 @@ if (auth && db) {
 
   onAuthStateChanged(auth, async (user) => {
     if (bypassNextAuthCheck) return;
-
-    if (!user) {
-      showLoggedOut();
-      return;
-    }
-
+    if (!user) { showLoggedOut(); return; }
     try {
       const allowed = await isAdminUser(db, user.uid);
       if (!allowed) {
@@ -147,14 +135,8 @@ if (auth && db) {
     e.preventDefault();
     $('submitBtn').disabled = true;
     say('Memeriksa akun…');
-
     try {
-      const cred = await signInWithEmailAndPassword(
-        auth,
-        $('em').value.trim(),
-        $('pw').value
-      );
-
+      const cred = await signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value);
       const allowed = await isAdminUser(db, cred.user.uid);
       if (!allowed) {
         await signOut(auth);
@@ -162,14 +144,11 @@ if (auth && db) {
         say('Akun ini bukan admin.', true);
         return;
       }
-
       bypassNextAuthCheck = true;
       $('pw').value = '';
       $('submitBtn').disabled = false;
       say('Berhasil masuk. Mengarahkan ke halaman materi…', false);
-      setTimeout(() => {
-        window.location.href = 'materi.html';
-      }, 500);
+      setTimeout(() => { window.location.href = 'materi.html'; }, 500);
     } catch (error) {
       $('submitBtn').disabled = false;
       say('Email atau kata sandi salah.', true);
