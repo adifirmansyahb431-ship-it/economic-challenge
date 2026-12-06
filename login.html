@@ -28,7 +28,7 @@
 </div></div>
 
 <section class="block"><div class="wrap">
-  <p class="empty" id="setupNote" hidden>Konfigurasi Supabase belum aktif. Isi <b>config.js</b> terlebih dahulu, lalu muat ulang halaman.</p>
+  <p class="empty" id="setupNote" hidden>Konfigurasi Firebase belum aktif. Periksa konfigurasi pada halaman ini, lalu muat ulang halaman.</p>
 
   <div class="panel form" id="statusBox" hidden>
     <h3>Status sesi admin</h3>
@@ -56,87 +56,133 @@
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-const cfg=window.SITE_CONFIG||{};
-const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-function say(t,err){
-  const e=$('loginMsg');
-  e.textContent=t||'';
-  e.classList.toggle('err',!!err);
+const $ = id => document.getElementById(id);
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCpbKg1f0pwKq_406TSi_3X9YEz80Re2Ow",
+  authDomain: "economic-challange.firebaseapp.com",
+  projectId: "economic-challange",
+  storageBucket: "economic-challange.firebasestorage.app",
+  messagingSenderId: "684751332626",
+  appId: "1:684751332626:web:802fc825b340055901ffcb",
+  measurementId: "G-DWYSQ693FB"
+};
+
+function say(t, err) {
+  const e = $('loginMsg');
+  e.textContent = t || '';
+  e.classList.toggle('err', !!err);
 }
 
-function showLoggedIn(email){
-  $('loginForm').hidden=true;
-  $('statusBox').hidden=false;
-  $('sessionInfo').textContent='Anda sudah masuk sebagai '+email+'.';
+function showLoggedIn(email) {
+  $('loginForm').hidden = true;
+  $('statusBox').hidden = false;
+  $('sessionInfo').textContent = 'Anda sudah masuk sebagai ' + email + '.';
 }
 
-function showLoggedOut(){
-  $('statusBox').hidden=true;
-  $('loginForm').hidden=false;
+function showLoggedOut() {
+  $('statusBox').hidden = true;
+  $('loginForm').hidden = false;
 }
 
-async function cekSesi(){
-  if(!sb){
-    $('setupNote').hidden=false;
-    $('submitBtn').disabled=true;
-    return;
+async function isAdminUser(db, uid) {
+  const snap = await getDoc(doc(db, 'admins', uid));
+  return snap.exists();
+}
+
+let app, auth, db;
+try {
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+    throw new Error("Konfigurasi Firebase belum lengkap");
   }
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session){
-    showLoggedOut();
-    return;
-  }
-  const {data,error}=await sb.from('admins').select('user_id').maybeSingle();
-  if(error||!data){
-    await sb.auth.signOut();
-    showLoggedOut();
-    say('Akun ini tidak terdaftar sebagai admin.',true);
-    return;
-  }
-  showLoggedIn(session.user.email);
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+} catch (e) {
+  $('setupNote').hidden = false;
+  $('submitBtn').disabled = true;
 }
 
-if(sb){
-  $('loginForm').onsubmit=async e=>{
+if (auth && db) {
+  let bypassNextAuthCheck = false;
+
+  onAuthStateChanged(auth, async (user) => {
+    if (bypassNextAuthCheck) return;
+
+    if (!user) {
+      showLoggedOut();
+      return;
+    }
+
+    try {
+      const allowed = await isAdminUser(db, user.uid);
+      if (!allowed) {
+        await signOut(auth);
+        showLoggedOut();
+        say('Akun ini tidak terdaftar sebagai admin.', true);
+        return;
+      }
+      showLoggedIn(user.email);
+    } catch (err) {
+      showLoggedOut();
+      say('Gagal memeriksa status admin: ' + err.message, true);
+    }
+  });
+
+  $('loginForm').onsubmit = async (e) => {
     e.preventDefault();
-    $('submitBtn').disabled=true;
+    $('submitBtn').disabled = true;
     say('Memeriksa akun…');
-    const {data,error}=await sb.auth.signInWithPassword({
-      email:$('em').value.trim(),
-      password:$('pw').value
-    });
-    if(error){
-      $('submitBtn').disabled=false;
-      say('Email atau kata sandi salah.',true);
-      return;
+
+    try {
+      const cred = await signInWithEmailAndPassword(
+        auth,
+        $('em').value.trim(),
+        $('pw').value
+      );
+
+      const allowed = await isAdminUser(db, cred.user.uid);
+      if (!allowed) {
+        await signOut(auth);
+        $('submitBtn').disabled = false;
+        say('Akun ini bukan admin.', true);
+        return;
+      }
+
+      bypassNextAuthCheck = true;
+      $('pw').value = '';
+      $('submitBtn').disabled = false;
+      say('Berhasil masuk. Mengarahkan ke halaman materi…', false);
+      setTimeout(() => {
+        window.location.href = 'materi.html';
+      }, 500);
+    } catch (error) {
+      $('submitBtn').disabled = false;
+      say('Email atau kata sandi salah.', true);
     }
-    const {data:adm,error:admErr}=await sb.from('admins').select('user_id').maybeSingle();
-    if(admErr||!adm){
-      await sb.auth.signOut();
-      $('submitBtn').disabled=false;
-      say('Akun ini bukan admin.',true);
-      return;
-    }
-    $('pw').value='';
-    $('submitBtn').disabled=false;
-    say('Berhasil masuk. Mengarahkan ke halaman materi…',false);
-    setTimeout(()=>{window.location.href='materi.html';},500);
   };
 
-  $('logoutBtn').onclick=async()=>{
-    await sb.auth.signOut();
+  $('logoutBtn').onclick = async () => {
+    await signOut(auth);
     say('');
     showLoggedOut();
     $('em').focus();
   };
 }
-
-cekSesi();
 </script>
 </body>
 </html>
