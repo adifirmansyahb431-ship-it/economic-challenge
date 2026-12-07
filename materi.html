@@ -8,6 +8,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+
+<!-- TAMBAHAN: Library MathJax untuk merender rumus matematika (LaTeX) -->
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: {
+      fontCache: 'global'
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
 <style>
   /* Styling tambahan untuk halaman detail */
   .materi-detail-content { padding: 2rem 0; }
@@ -15,7 +30,7 @@
   .materi-detail-content h4 { margin-top: 2rem; margin-bottom: 0.75rem; font-size: 1.25rem; color: #333; }
   .materi-detail-content ul { padding-left: 1.5rem; margin-bottom: 1.5rem; }
   .materi-detail-content li { margin-bottom: 0.5rem; line-height: 1.6; }
-  .materi-detail-content p { line-height: 1.8; margin-bottom: 1rem; color: #444; }
+  .materi-detail-content p { line-height: 1.8; margin-bottom: 1rem; color: #444; white-space: pre-wrap; } /* Tambahan white-space: pre-wrap */
   .materi-detail-content .chips span { display: inline-block; background: #eef2f5; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.85rem; margin-right: 0.5rem; margin-bottom: 0.5rem; color: #333; }
   .back-btn { display: inline-block; margin-bottom: 2rem; text-decoration: none; font-weight: 500; color: #0066cc; }
   .back-btn:hover { text-decoration: underline; }
@@ -170,7 +185,9 @@ function bukaMateri(index, pushState = true) {
   
   // Jika dari database (extra), ringkasan berupa HTML dari Quill, jika statis berupa teks biasa
   if(d.extra) {
-    h += d.r; 
+    // KARENA DARI QUILL, KITA TIDAK PERLU ESCAPE ATAU PARAGRAF MANUAL
+    // KITA JUGA BISA MEMBUNGKUSNYA DALAM DIV AGAR LEBIH MUDAH DIATUR
+    h += '<div class="quill-content">' + d.r + '</div>'; 
   } else {
     h += '<p>' + d.r + '</p>';
   }
@@ -184,6 +201,13 @@ function bukaMateri(index, pushState = true) {
   halamanDaftar.hidden = true;
   halamanDetail.hidden = false;
   window.scrollTo(0, 0);
+
+  // Render Ulang MathJax untuk konten yang baru dimuat
+  if (window.MathJax) {
+    MathJax.typesetPromise([detailKonten]).catch(function (err) {
+      console.log('MathJax error: ', err.message);
+    });
+  }
 
   // Update URL tanpa reload
   if(pushState) {
