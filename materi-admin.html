@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<!-- Quill.js CSS -->
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -56,8 +58,11 @@
       <input id="bDesk" type="text" maxlength="200">
       <label for="bTujuan">Tujuan pembelajaran (satu tujuan per baris, opsional)</label>
       <textarea id="bTujuan" rows="3"></textarea>
-      <label for="bRingkasan">Isi materi / ringkasan</label>
-      <textarea id="bRingkasan" rows="8" maxlength="8000" required></textarea>
+      
+      <!-- Quill Editor -->
+      <label>Isi materi / ringkasan</label>
+      <div id="editorRingkasan" style="height: 250px; background: white; color: black; border-radius: 4px; margin-bottom: 1rem;"></div>
+      
       <label for="bIstilah">Istilah kunci (pisahkan dengan koma, opsional)</label>
       <input id="bIstilah" type="text" maxlength="300">
       <p class="msg" id="bMsg" role="status"></p>
@@ -131,14 +136,16 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<!-- Quill.js Library -->
+<script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
 <script src="config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const cfg = window.SITE_CONFIG || {};
 
-const SUPABASE_URL = cfg.SUPABASE_URL || "https://hoxriyrfeauvdivzcefy.supabase.co";
-const SUPABASE_ANON_KEY = cfg.SUPABASE_ANON_KEY || "";
-const BUCKET = cfg.STORAGE_BUCKET || "materi";
+const SUPABASE_URL = cfg.SUPABASE_URL;
+const SUPABASE_ANON_KEY = cfg.SUPABASE_ANON_KEY;
+const BUCKET = "materi";
 
 const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -148,6 +155,25 @@ let kelas = 'X';
 let docs = [];
 let babs = [];
 let vids = [];
+
+// Inisialisasi Quill Editor
+let quill;
+if (document.getElementById('editorRingkasan')) {
+  quill = new Quill('#editorRingkasan', {
+    theme: 'snow',
+    modules: {
+      toolbar: [
+        [{ 'header': [1, 2, 3, false] }],
+        ['bold', 'italic', 'underline', 'strike'],
+        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+        [{ 'align': [] }],
+        ['table'], // Fitur Tabel
+        ['image'], // Fitur Gambar
+        ['clean']
+      ]
+    }
+  });
+}
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -330,9 +356,9 @@ async function initAdmin() {
   $('babForm').onsubmit = async e => {
     e.preventDefault();
     const judul = $('bJudul').value.trim();
-    const ring = $('bRingkasan').value.trim();
-    if (judul.length < 3 || ring.length < 10) {
-      say('bMsg', 'Isi judul dan materi (minimal 10 karakter).', true);
+    const ring = quill.root.innerHTML; // Mengambil HTML dari editor
+    if (judul.length < 3 || ring.length < 20) {
+      say('bMsg', 'Isi judul dan materi (minimal 20 karakter).', true);
       return;
     }
 
@@ -351,6 +377,7 @@ async function initAdmin() {
       const k = $('bKelas').value;
       $('babForm').reset();
       $('bKelas').value = k;
+      quill.root.innerHTML = ''; // Reset editor
       say('bMsg', 'Materi berhasil diposting.');
       await loadBabs();
     } catch (err) {
