@@ -8,6 +8,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+  /* Styling tambahan untuk halaman detail */
+  .materi-detail-content { padding: 2rem 0; }
+  .materi-detail-content h1 { font-size: 2.5rem; margin-bottom: 1rem; color: #1a1a1a; }
+  .materi-detail-content h4 { margin-top: 2rem; margin-bottom: 0.75rem; font-size: 1.25rem; color: #333; }
+  .materi-detail-content ul { padding-left: 1.5rem; margin-bottom: 1.5rem; }
+  .materi-detail-content li { margin-bottom: 0.5rem; line-height: 1.6; }
+  .materi-detail-content p { line-height: 1.8; margin-bottom: 1rem; color: #444; }
+  .materi-detail-content .chips span { display: inline-block; background: #eef2f5; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.85rem; margin-right: 0.5rem; margin-bottom: 0.5rem; color: #333; }
+  .back-btn { display: inline-block; margin-bottom: 2rem; text-decoration: none; font-weight: 500; color: #0066cc; }
+  .back-btn:hover { text-decoration: underline; }
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -22,38 +34,49 @@
 </div></header>
 
 <main>
-<div class="pagehead"><div class="wrap">
-  <h1>Materi pembelajaran</h1>
-  <p>Disusun mengikuti Capaian Pembelajaran Ekonomi Kurikulum Merdeka: Fase E untuk kelas X, Fase F untuk kelas XI dan XII. Klik tiap bab untuk membaca tujuan, ringkasan, dan istilah kunci.</p>
-</div></div>
+<!-- ================= HALAMAN DAFTAR MATERI ================= -->
+<div id="halamanDaftar">
+  <div class="pagehead"><div class="wrap">
+    <h1>Materi pembelajaran</h1>
+    <p>Disusun mengikuti Capaian Pembelajaran Ekonomi Kurikulum Merdeka: Fase E untuk kelas X, Fase F untuk kelas XI dan XII. Klik tiap bab untuk membaca tujuan, ringkasan, dan istilah kunci.</p>
+  </div></div>
 
-<section class="block"><div class="wrap">
-  <div class="tabs" role="tablist" aria-label="Pilih kelas">
-    <button role="tab" aria-selected="true" data-kelas="X">Kelas X</button>
-    <button role="tab" aria-selected="false" data-kelas="XI">Kelas XI</button>
-    <button role="tab" aria-selected="false" data-kelas="XII">Kelas XII</button>
-  </div>
-  <div class="grid" id="grid"></div>
-</div></section>
+  <section class="block"><div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Pilih kelas">
+      <button role="tab" aria-selected="true" data-kelas="X">Kelas X</button>
+      <button role="tab" aria-selected="false" data-kelas="XI">Kelas XI</button>
+      <button role="tab" aria-selected="false" data-kelas="XII">Kelas XII</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div></section>
 
-<section class="block line" id="dokumen"><div class="wrap">
-  <h2>Dokumen pembelajaran</h2>
-  <p class="intro">Modul, ringkasan, dan latihan untuk <b id="docKelas">Kelas X</b>. Buka langsung atau unduh.</p>
-  <div class="docs" id="docs"></div>
-</div></section>
+  <section class="block line" id="dokumen"><div class="wrap">
+    <h2>Dokumen pembelajaran</h2>
+    <p class="intro">Modul, ringkasan, dan latihan untuk <b id="docKelas">Kelas X</b>. Buka langsung atau unduh.</p>
+    <div class="docs" id="docs"></div>
+  </div></section>
 
-<section class="block line" id="video-section"><div class="wrap">
-  <h2>Video pembelajaran</h2>
-  <p class="intro">Penjelasan konsep dan pembahasan soal untuk <b id="vidKelas">Kelas X</b>.</p>
-  <div class="grid" id="videos"></div>
-</div></section>
+  <section class="block line" id="video-section"><div class="wrap">
+    <h2>Video pembelajaran</h2>
+    <p class="intro">Penjelasan konsep dan pembahasan soal untuk <b id="vidKelas">Kelas X</b>.</p>
+    <div class="grid" id="videos"></div>
+  </div></section>
+</div>
+
+<!-- ================= HALAMAN DETAIL MATERI (Penuh) ================= -->
+<div id="halamanDetail" hidden>
+  <div class="pagehead"><div class="wrap">
+    <a href="#" class="back-btn" id="btnKembali">&larr; Kembali ke daftar materi</a>
+    <h1 id="detailJudul"></h1>
+    <p id="detailDesk"></p>
+  </div></div>
+  
+  <section class="block"><div class="wrap materi-detail-content">
+    <div id="detailKonten"></div>
+  </div></section>
+</div>
+
 </main>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-box">
-  <button class="close" id="closeBtn">Tutup ✕</button>
-  <h2 id="mt"></h2>
-  <div id="mc"></div>
-</div></div>
 
 <footer>
   <div class="wrap">
@@ -64,7 +87,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-/* ===== MATERI (Fase E: kelas X, Fase F: kelas XI-XII) ===== */
+/* ===== DATA MATERI ===== */
 const M={
 X:[
 {t:"Kelangkaan dan Biaya Peluang",d:"Mengapa setiap orang harus memilih.",tp:["Menjelaskan kelangkaan sebagai inti masalah ekonomi","Menentukan biaya peluang dari pilihan sehari-hari"],r:"Kebutuhan manusia tidak terbatas, sedangkan sumber daya terbatas. Karena itu individu, usaha, dan pemerintah harus memilih berdasarkan skala prioritas. Setiap pilihan punya <b>biaya peluang</b>: nilai alternatif terbaik yang dikorbankan. Contoh: uang saku yang dipakai jajan berarti tidak jadi ditabung.",k:["kelangkaan","kebutuhan","skala prioritas","biaya peluang"]},
@@ -95,8 +118,18 @@ const $=id=>document.getElementById(id);
 const cfg=window.SITE_CONFIG||{};
 const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
 const BUCKET='materi';
-const grid=$('grid'),modal=$('modal'),mt=$('mt'),mc=$('mc'),closeBtn=$('closeBtn');
-let kelas='X',lastCard=null,docs=[],babs=[],vids=[],docsErr=false,vidsErr=false;
+
+// Elemen Halaman Daftar
+const grid=$('grid');
+// Elemen Halaman Detail
+const halamanDaftar=$('halamanDaftar');
+const halamanDetail=$('halamanDetail');
+const detailJudul=$('detailJudul');
+const detailDesk=$('detailDesk');
+const detailKonten=$('detailKonten');
+const btnKembali=$('btnKembali');
+
+let kelas='X',docs=[],babs=[],vids=[],docsErr=false,vidsErr=false;
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const para=s=>esc(s).split(/\n{2,}/).map(p=>'<p>'+p.replace(/\n/g,'<br>')+'</p>').join('');
@@ -106,25 +139,67 @@ const commas=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
 function items(){
   const extra=babs.filter(b=>b.kelas===kelas).map(b=>({
     t:b.judul,d:b.deskripsi||'Materi tambahan dari guru.',
-    tp:lines(b.tujuan),r:para(b.ringkasan),k:commas(b.istilah),extra:b
+    tp:lines(b.tujuan),r:b.ringkasan,k:commas(b.istilah),extra:b
   }));
   return M[kelas].concat(extra);
 }
 
-function closeModal(){modal.classList.remove('open');if(lastCard)lastCard.focus()}
+// --- LOGIKA ROUTING SEDERHANA ---
+function tampilkanDaftar() {
+  halamanDetail.hidden = true;
+  halamanDaftar.hidden = false;
+  document.title = "Materi Siswa | Economic Challenge MAN 3 Bogor";
+}
+
+function bukaMateri(index, pushState = true) {
+  const list = items();
+  const d = list[index];
+  if(!d) return;
+
+  // Isi Konten
+  detailJudul.textContent = d.t;
+  detailDesk.textContent = d.extra ? 'Materi tambahan dari guru.' : d.d;
+  document.title = d.t + " | Materi Ekonomi";
+  
+  let h = '';
+  if(d.tp.length) {
+    h += '<h4>Tujuan pembelajaran</h4><ul>' + d.tp.map(t=>'<li>'+esc(t)+'</li>').join('') + '</ul>';
+  }
+  
+  h += '<h4>' + (d.extra ? 'Materi' : 'Ringkasan') + '</h4>';
+  
+  // Jika dari database (extra), ringkasan berupa HTML dari Quill, jika statis berupa teks biasa
+  if(d.extra) {
+    h += d.r; 
+  } else {
+    h += '<p>' + d.r + '</p>';
+  }
+  
+  if(d.k.length) {
+    h += '<h4>Istilah kunci</h4><div class="chips">' + d.k.map(k=>'<span>'+esc(k)+'</span>').join('') + '</div>';
+  }
+  detailKonten.innerHTML = h;
+
+  // Tampilkan Halaman Detail, Sembunyikan Daftar
+  halamanDaftar.hidden = true;
+  halamanDetail.hidden = false;
+  window.scrollTo(0, 0);
+
+  // Update URL tanpa reload
+  if(pushState) {
+    window.history.pushState({index: index}, '', '?bab=' + index);
+  }
+}
 
 function render(){
   const list=items();
   grid.innerHTML=list.map((x,i)=>`<button type="button" class="card" data-i="${i}"><h3>${esc(x.t)}${x.extra?'<span class="badge">Tambahan guru</span>':''}</h3><p>${esc(x.d)}</p></button>`).join('');
+  
   grid.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
-    const d=list[+c.dataset.i];lastCard=c;mt.textContent=d.t;
-    let h='';
-    if(d.tp.length)h+='<h4>Tujuan pembelajaran</h4><ul>'+d.tp.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
-    h+='<h4>'+(d.extra?'Materi':'Ringkasan')+'</h4>'+(d.extra?d.r:'<p>'+d.r+'</p>');
-    if(d.k.length)h+='<h4>Istilah kunci</h4><div class="chips">'+d.k.map(k=>'<span>'+esc(k)+'</span>').join('')+'</div>';
-    mc.innerHTML=h;
-    modal.classList.add('open');closeBtn.focus();
+    const index = +c.dataset.i;
+    bukaMateri(index);
   });
+
   $('docKelas').textContent='Kelas '+kelas;
   $('vidKelas').textContent='Kelas '+kelas;
   renderDocs();
@@ -133,11 +208,29 @@ function render(){
 
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  kelas=b.dataset.kelas;render();
+  kelas=b.dataset.kelas;
+  render();
+  // Jika sedang di halaman detail, kembalikan ke daftar saat ganti kelas
+  if(!halamanDetail.hidden) {
+    tampilkanDaftar();
+    window.history.pushState({}, '', 'materi.html');
+  }
 });
-closeBtn.onclick=closeModal;
-modal.onclick=e=>{if(e.target===modal)closeModal()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal()});
+
+btnKembali.onclick = (e) => {
+  e.preventDefault();
+  tampilkanDaftar();
+  window.history.pushState({}, '', 'materi.html');
+};
+
+// Handle tombol Back browser
+window.addEventListener('popstate', (e) => {
+  if(e.state && e.state.index !== undefined) {
+    bukaMateri(e.state.index, false);
+  } else {
+    tampilkanDaftar();
+  }
+});
 
 /* ----- Dokumen ----- */
 const url=(p,dl)=>sb.storage.from(BUCKET).getPublicUrl(p,dl?{download:dl}:undefined).data.publicUrl;
@@ -208,8 +301,19 @@ async function loadVids(){
   vidsErr=!!error;vids=data||[];renderVideos();
 }
 
+// Inisialisasi awal
 if(sb){loadDocs();loadBabs();loadVids()}
 render();
+
+// Cek apakah URL memiliki parameter ?bab=... saat halaman dimuat
+const urlParams = new URLSearchParams(window.location.search);
+const babParam = urlParams.get('bab');
+if(babParam !== null) {
+  // Beri sedikit jeda agar render() selesai, lalu buka materi
+  setTimeout(() => {
+    bukaMateri(parseInt(babParam), false);
+  }, 100);
+}
 </script>
 </body>
 </html>
