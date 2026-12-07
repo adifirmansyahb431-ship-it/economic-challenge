@@ -54,13 +54,31 @@
   </div>
 </footer>
 
-<!-- Library Supabase versi terbaru -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
 const $ = id => document.getElementById(id);
-const cfg = window.SITE_CONFIG || {};
-const sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase) ? supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCpbKg1f0pwKq_406TSi_3X9YEz80Re2Ow",
+  authDomain: "economic-challange.firebaseapp.com",
+  projectId: "economic-challange",
+  storageBucket: "economic-challange.firebasestorage.app",
+  messagingSenderId: "684751332626",
+  appId: "1:684751332626:web:802fc825b340055901ffcb",
+  measurementId: "G-DWYSQ693FB"
+};
 
 function say(t, err) {
   const e = $('loginMsg');
@@ -79,58 +97,76 @@ function showLoggedOut() {
   $('loginForm').hidden = false;
 }
 
-if (!sb) {
-  say('Konfigurasi Supabase belum lengkap di config.js', true);
-  $('submitBtn').disabled = true;
-} else {
-  // Cek sesi saat ini
-  sb.auth.getSession().then(({ data: { session } }) => {
-    if (session) showLoggedIn(session.user.email);
-    else showLoggedOut();
-  });
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-  // Event login
-  $('loginForm').onsubmit = async (e) => {
-    e.preventDefault();
-    $('submitBtn').disabled = true;
-    say('Memeriksa akun…');
+let redirecting = false;
 
-    try {
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: $('em').value.trim(),
-        password: $('pw').value
-      });
+onAuthStateChanged(auth, async (user) => {
+  if (redirecting) return;
 
-      if (error) throw error;
-
-      // Cek apakah user ada di tabel admins
-      const { data: adm, error: admErr } = await sb.from('admins').select('id').eq('id', data.user.id).maybeSingle();
-      
-      if (admErr || !adm) {
-        await sb.auth.signOut();
-        $('submitBtn').disabled = false;
-        say('Akun ini tidak terdaftar sebagai admin.', true);
-        return;
-      }
-
-      $('pw').value = '';
-      $('submitBtn').disabled = false;
-      say('Berhasil masuk. Mengarahkan ke halaman materi…', false);
-      setTimeout(() => { window.location.href = 'materi-admin.html'; }, 500);
-    } catch (error) {
-      $('submitBtn').disabled = false;
-      say('Email atau kata sandi salah.', true);
-      console.error(error); // Untuk melihat detail error di console
-    }
-  };
-
-  $('logoutBtn').onclick = async () => {
-    await sb.auth.signOut();
-    say('');
+  if (!user) {
     showLoggedOut();
-    $('em').focus();
-  };
-}
+    return;
+  }
+
+  try {
+    const snap = await getDoc(doc(db, 'admins', user.uid));
+    if (!snap.exists()) {
+      await signOut(auth);
+      showLoggedOut();
+      say('Akun ini tidak terdaftar sebagai admin.', true);
+      return;
+    }
+    showLoggedIn(user.email);
+  } catch (err) {
+    console.error(err);
+    showLoggedOut();
+    say('Gagal memverifikasi status admin: ' + err.message, true);
+  }
+});
+
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  $('submitBtn').disabled = true;
+  say('Memeriksa akun…');
+
+  try {
+    const cred = await signInWithEmailAndPassword(
+      auth,
+      $('em').value.trim(),
+      $('pw').value
+    );
+
+    const snap = await getDoc(doc(db, 'admins', cred.user.uid));
+    if (!snap.exists()) {
+      await signOut(auth);
+      $('submitBtn').disabled = false;
+      say('Akun ini tidak terdaftar sebagai admin.', true);
+      return;
+    }
+
+    redirecting = true;
+    $('pw').value = '';
+    $('submitBtn').disabled = false;
+    say('Berhasil masuk. Mengarahkan ke halaman materi…', false);
+    setTimeout(() => {
+      window.location.href = 'materi-admin.html';
+    }, 500);
+  } catch (error) {
+    console.error(error);
+    $('submitBtn').disabled = false;
+    say('Email atau kata sandi salah.', true);
+  }
+};
+
+$('logoutBtn').onclick = async () => {
+  await signOut(auth);
+  say('');
+  showLoggedOut();
+  $('em').focus();
+};
 </script>
 </body>
 </html>
