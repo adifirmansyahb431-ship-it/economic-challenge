@@ -130,7 +130,8 @@
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<!-- Library Supabase versi terbaru -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -141,7 +142,7 @@ const BUCKET='materi';
 let kelas='X', docs=[], babs=[], vids=[];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round((b||0)/1024))+' KB';
-const tgl=s=>new Date(s).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const tgl=s=>s?new Date(s).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';
 const pubUrl=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
 function say(id,t,err){const e=$(id);e.textContent=t||'';e.classList.toggle('err',!!err)}
 
@@ -251,8 +252,11 @@ async function initAdmin(){
     $('goLoginBtn').hidden=false;
     return;
   }
-  const {data:adm}=await sb.from('admins').select('user_id').maybeSingle();
-  if(!adm){
+  
+  // Perbaikan: Cek ID admin berdasarkan user yang sedang login
+  const {data:adm, error: admErr}=await sb.from('admins').select('id').eq('id', session.user.id).maybeSingle();
+  
+  if(admErr || !adm){
     await sb.auth.signOut();
     $('guardMsg').textContent='Akun Anda tidak memiliki hak akses admin.';
     $('goLoginBtn').hidden=false;
