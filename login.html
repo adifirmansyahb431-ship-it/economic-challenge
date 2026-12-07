@@ -55,30 +55,14 @@
 </footer>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  getDoc
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const $ = id => document.getElementById(id);
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCpbKg1f0pwKq_406TSi_3X9YEz80Re2Ow",
-  authDomain: "economic-challange.firebaseapp.com",
-  projectId: "economic-challange",
-  storageBucket: "economic-challange.firebasestorage.app",
-  messagingSenderId: "684751332626",
-  appId: "1:684751332626:web:802fc825b340055901ffcb",
-  measurementId: "G-DWYSQ693FB"
-};
+const SUPABASE_URL = "https://cccflumjpfmflwcixvr.supabase.co";
+const SUPABASE_ANON_KEY = "ISI_ANON_PUBLIC_KEY_ANDA_DI_SINI";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 function say(t, err) {
   const e = $('loginMsg');
@@ -97,24 +81,32 @@ function showLoggedOut() {
   $('loginForm').hidden = false;
 }
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+async function isAdminUser(userId) {
+  const { data, error } = await supabase
+    .from('admins')
+    .select('id')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return !!data;
+}
 
 let redirecting = false;
 
-onAuthStateChanged(auth, async (user) => {
+supabase.auth.onAuthStateChange(async (_event, session) => {
   if (redirecting) return;
 
+  const user = session?.user;
   if (!user) {
     showLoggedOut();
     return;
   }
 
   try {
-    const snap = await getDoc(doc(db, 'admins', user.uid));
-    if (!snap.exists()) {
-      await signOut(auth);
+    const allowed = await isAdminUser(user.id);
+    if (!allowed) {
+      await supabase.auth.signOut();
       showLoggedOut();
       say('Akun ini tidak terdaftar sebagai admin.', true);
       return;
@@ -133,15 +125,16 @@ $('loginForm').onsubmit = async (e) => {
   say('Memeriksa akun…');
 
   try {
-    const cred = await signInWithEmailAndPassword(
-      auth,
-      $('em').value.trim(),
-      $('pw').value
-    );
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: $('em').value.trim(),
+      password: $('pw').value
+    });
 
-    const snap = await getDoc(doc(db, 'admins', cred.user.uid));
-    if (!snap.exists()) {
-      await signOut(auth);
+    if (error) throw error;
+
+    const allowed = await isAdminUser(data.user.id);
+    if (!allowed) {
+      await supabase.auth.signOut();
       $('submitBtn').disabled = false;
       say('Akun ini tidak terdaftar sebagai admin.', true);
       return;
@@ -154,15 +147,15 @@ $('loginForm').onsubmit = async (e) => {
     setTimeout(() => {
       window.location.href = 'materi-admin.html';
     }, 500);
-  } catch (error) {
-    console.error(error);
+  } catch (err) {
+    console.error(err);
     $('submitBtn').disabled = false;
     say('Email atau kata sandi salah.', true);
   }
 };
 
 $('logoutBtn').onclick = async () => {
-  await signOut(auth);
+  await supabase.auth.signOut();
   say('');
   showLoggedOut();
   $('em').focus();
