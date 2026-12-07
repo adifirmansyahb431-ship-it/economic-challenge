@@ -61,7 +61,7 @@
       <label for="bIstilah">Istilah kunci (pisahkan dengan koma, opsional)</label>
       <input id="bIstilah" type="text" maxlength="300">
       <p class="msg" id="bMsg" role="status"></p>
-      <button class="btn" type="submit">Simpan materi</button>
+      <button class="btn" type="submit" id="bSubmit">Simpan materi</button>
       <button class="btn ghost" type="button" data-tutup>Tutup</button>
     </form>
 
@@ -75,7 +75,7 @@
       <label for="berkas">Berkas (PDF, Word, PowerPoint, Excel; maks 10 MB)</label>
       <input id="berkas" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" required>
       <p class="msg" id="upMsg" role="status"></p>
-      <button class="btn" type="submit">Unggah dokumen</button>
+      <button class="btn" type="submit" id="upSubmit">Unggah dokumen</button>
       <button class="btn ghost" type="button" data-tutup>Tutup</button>
     </form>
 
@@ -102,7 +102,7 @@
       <label for="vDesk">Catatan / ringkasan singkat video (opsional)</label>
       <textarea id="vDesk" rows="3" maxlength="1000"></textarea>
       <p class="msg" id="vMsg" role="status"></p>
-      <button class="btn" type="submit">Simpan video</button>
+      <button class="btn" type="submit" id="vSubmit">Simpan video</button>
       <button class="btn ghost" type="button" data-tutup>Tutup</button>
     </form>
 
@@ -130,217 +130,341 @@
   </div>
 </footer>
 
-<!-- Library Supabase versi terbaru -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-const cfg=window.SITE_CONFIG||{};
-const sb=(cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
-const BUCKET='materi';
+const $ = id => document.getElementById(id);
+const cfg = window.SITE_CONFIG || {};
 
-let kelas='X', docs=[], babs=[], vids=[];
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round((b||0)/1024))+' KB';
-const tgl=s=>s?new Date(s).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';
-const pubUrl=p=>sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
-function say(id,t,err){const e=$(id);e.textContent=t||'';e.classList.toggle('err',!!err)}
+const SUPABASE_URL = cfg.SUPABASE_URL || "https://hoxriyrfeauvdivzcefy.supabase.co";
+const SUPABASE_ANON_KEY = cfg.SUPABASE_ANON_KEY || "sb_publishable_RtHkJ7cC03fW7wQR6nwySw_Zsx8Z...";
+const BUCKET = cfg.STORAGE_BUCKET || "materi";
 
-const FORMS=['babForm','uploadForm','videoForm'];
-function showForm(id){FORMS.forEach(f=>{$(f).hidden=f!==id});if(id)$(id).scrollIntoView({block:'nearest'})}
-document.querySelectorAll('[data-tutup]').forEach(b=>b.onclick=()=>showForm(null));
+const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
-$('vSumber').onchange=()=>{
-  const isFile=$('vSumber').value==='file';
-  $('vUrlBox').hidden=isFile;
-  $('vFileBox').hidden=!isFile;
-};
+let kelas = 'X';
+let docs = [];
+let babs = [];
+let vids = [];
 
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  kelas=b.dataset.kelas;
-  $('lblKelas1').textContent='Kelas '+kelas;
-  $('lblKelas2').textContent='Kelas '+kelas;
-  $('lblKelas3').textContent='Kelas '+kelas;
-  renderAll();
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+const fmt = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB';
+const tgl = s => s ? new Date(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+const pubUrl = p => sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+const safeName = name => name.replace(/[^\w.\-]+/g, '_');
+
+function say(id, t, err) {
+  const e = $(id);
+  e.textContent = t || '';
+  e.classList.toggle('err', !!err);
+}
+
+const FORMS = ['babForm', 'uploadForm', 'videoForm'];
+function showForm(id) {
+  FORMS.forEach(f => { $(f).hidden = f !== id; });
+  if (id) $(id).scrollIntoView({ block: 'nearest' });
+}
+
+document.querySelectorAll('[data-tutup]').forEach(b => {
+  b.onclick = () => showForm(null);
 });
 
-function renderAll(){
-  const bBox=$('adminBabs');
-  const fBabs=babs.filter(b=>b.kelas===kelas);
-  bBox.innerHTML=fBabs.length?'':'<p class="empty">Belum ada materi tambahan untuk kelas ini.</p>';
-  fBabs.forEach(b=>{
-    const card=document.createElement('div');
-    card.className='card';
-    card.innerHTML=`<h3>${esc(b.judul)}</h3><p>${esc(b.deskripsi||'Materi tambahan guru.')}</p><p><button class="btn danger small" type="button">Hapus</button></p>`;
-    card.querySelector('button').onclick=async()=>{
-      if(!confirm('Hapus materi "'+b.judul+'"?'))return;
-      const {error}=await sb.from('bab').delete().eq('id',b.id);
-      if(error){alert('Gagal menghapus: '+error.message);return}
-      loadBabs();
+$('vSumber').onchange = () => {
+  const isFile = $('vSumber').value === 'file';
+  $('vUrlBox').hidden = isFile;
+  $('vFileBox').hidden = !isFile;
+};
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+    kelas = b.dataset.kelas;
+    $('lblKelas1').textContent = 'Kelas ' + kelas;
+    $('lblKelas2').textContent = 'Kelas ' + kelas;
+    $('lblKelas3').textContent = 'Kelas ' + kelas;
+    renderAll();
+  };
+});
+
+function renderAll() {
+  const bBox = $('adminBabs');
+  const fBabs = babs.filter(b => b.kelas === kelas);
+  bBox.innerHTML = fBabs.length ? '' : '<p class="empty">Belum ada materi tambahan untuk kelas ini.</p>';
+  fBabs.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<h3>${esc(b.judul)}</h3><p>${esc(b.deskripsi || 'Materi tambahan guru.')}</p><p><button class="btn danger small" type="button">Hapus</button></p>`;
+    card.querySelector('button').onclick = async () => {
+      if (!confirm('Hapus materi "' + b.judul + '"?')) return;
+      const { error } = await sb.from('bab').delete().eq('id', b.id);
+      if (error) { alert('Gagal menghapus: ' + error.message); return; }
+      await loadBabs();
     };
     bBox.appendChild(card);
   });
 
-  const dBox=$('adminDocs');
-  dBox.innerHTML='';
-  const fDocs=docs.filter(d=>d.kelas===kelas||d.kelas==='Semua');
-  if(!fDocs.length)dBox.innerHTML='<p class="empty">Belum ada dokumen untuk kelas ini.</p>';
-  fDocs.forEach(d=>{
-    const r=document.createElement('div');r.className='doc';
-    const info=document.createElement('div');info.className='info';
-    info.innerHTML=`<b>${esc(d.judul)}</b><small>${esc((d.nama_file.split('.').pop()||'').toUpperCase())} · ${fmt(d.ukuran)} · ${d.kelas==='Semua'?'Semua kelas':'Kelas '+d.kelas} · ${tgl(d.created_at)}</small>`;
-    const act=document.createElement('div');act.className='act';
-    const del=document.createElement('button');del.className='btn danger small';del.type='button';del.textContent='Hapus';
-    del.onclick=async()=>{
-      if(!confirm('Hapus dokumen "'+d.judul+'"?'))return;
-      const r1=await sb.storage.from(BUCKET).remove([d.path]);
-      if(r1.error){alert('Gagal menghapus berkas: '+r1.error.message);return}
-      const r2=await sb.from('dokumen').delete().eq('id',d.id);
-      if(r2.error){alert('Gagal menghapus data: '+r2.error.message);return}
-      loadDocs();
-    };
-    act.append(del);r.append(info,act);dBox.appendChild(r);
-  });
-
-  const vBox=$('adminVids');
-  vBox.innerHTML='';
-  const fVids=vids.filter(v=>v.kelas===kelas||v.kelas==='Semua');
-  if(!fVids.length)vBox.innerHTML='<p class="empty">Belum ada video untuk kelas ini.</p>';
-  fVids.forEach(v=>{
-    const r=document.createElement('div');r.className='doc';
-    const info=document.createElement('div');info.className='info';
-    const tipe=v.storage_path?'Berkas Video':'Tautan Video';
-    info.innerHTML=`<b>${esc(v.judul)}</b><small>${tipe} · ${v.kelas==='Semua'?'Semua kelas':'Kelas '+v.kelas} · ${tgl(v.created_at)}</small>`;
-    const act=document.createElement('div');act.className='act';
-    const del=document.createElement('button');del.className='btn danger small';del.type='button';del.textContent='Hapus';
-    del.onclick=async()=>{
-      if(!confirm('Hapus video "'+v.judul+'"?'))return;
-      if(v.storage_path){
-        const r1=await sb.storage.from(BUCKET).remove([v.storage_path]);
-        if(r1.error){alert('Gagal menghapus berkas video: '+r1.error.message);return}
+  const dBox = $('adminDocs');
+  dBox.innerHTML = '';
+  const fDocs = docs.filter(d => d.kelas === kelas || d.kelas === 'Semua');
+  if (!fDocs.length) dBox.innerHTML = '<p class="empty">Belum ada dokumen untuk kelas ini.</p>';
+  fDocs.forEach(d => {
+    const r = document.createElement('div');
+    r.className = 'doc';
+    const info = document.createElement('div');
+    info.className = 'info';
+    const ext = (d.nama_file && d.nama_file.includes('.')) ? d.nama_file.split('.').pop().toUpperCase() : 'FILE';
+    info.innerHTML = `<b>${esc(d.judul)}</b><small>${esc(ext)} · ${fmt(d.ukuran)} · ${d.kelas === 'Semua' ? 'Semua kelas' : 'Kelas ' + d.kelas} · ${tgl(d.created_at)}</small>`;
+    const act = document.createElement('div');
+    act.className = 'act';
+    const del = document.createElement('button');
+    del.className = 'btn danger small';
+    del.type = 'button';
+    del.textContent = 'Hapus';
+    del.onclick = async () => {
+      if (!confirm('Hapus dokumen "' + d.judul + '"?')) return;
+      if (d.path) {
+        const r1 = await sb.storage.from(BUCKET).remove([d.path]);
+        if (r1.error) { alert('Gagal menghapus berkas: ' + r1.error.message); return; }
       }
-      const r2=await sb.from('video_materi').delete().eq('id',v.id);
-      if(r2.error){alert('Gagal menghapus data video: '+r2.error.message);return}
-      loadVids();
+      const r2 = await sb.from('dokumen').delete().eq('id', d.id);
+      if (r2.error) { alert('Gagal menghapus data: ' + r2.error.message); return; }
+      await loadDocs();
     };
-    act.append(del);r.append(info,act);vBox.appendChild(r);
+    act.append(del);
+    r.append(info, act);
+    dBox.appendChild(r);
+  });
+
+  const vBox = $('adminVids');
+  vBox.innerHTML = '';
+  const fVids = vids.filter(v => v.kelas === kelas || v.kelas === 'Semua');
+  if (!fVids.length) vBox.innerHTML = '<p class="empty">Belum ada video untuk kelas ini.</p>';
+  fVids.forEach(v => {
+    const r = document.createElement('div');
+    r.className = 'doc';
+    const info = document.createElement('div');
+    info.className = 'info';
+    const tipe = v.storage_path ? 'Berkas Video' : 'Tautan Video';
+    info.innerHTML = `<b>${esc(v.judul)}</b><small>${tipe} · ${v.kelas === 'Semua' ? 'Semua kelas' : 'Kelas ' + v.kelas} · ${tgl(v.created_at)}</small>`;
+    const act = document.createElement('div');
+    act.className = 'act';
+    const del = document.createElement('button');
+    del.className = 'btn danger small';
+    del.type = 'button';
+    del.textContent = 'Hapus';
+    del.onclick = async () => {
+      if (!confirm('Hapus video "' + v.judul + '"?')) return;
+      if (v.storage_path) {
+        const r1 = await sb.storage.from(BUCKET).remove([v.storage_path]);
+        if (r1.error) { alert('Gagal menghapus berkas video: ' + r1.error.message); return; }
+      }
+      const r2 = await sb.from('video_materi').delete().eq('id', v.id);
+      if (r2.error) { alert('Gagal menghapus data video: ' + r2.error.message); return; }
+      await loadVids();
+    };
+    act.append(del);
+    r.append(info, act);
+    vBox.appendChild(r);
   });
 }
 
-async function loadBabs(){
-  const {data}=await sb.from('bab').select('*').order('created_at',{ascending:true});
-  babs=data||[];renderAll();
-}
-async function loadDocs(){
-  const {data}=await sb.from('dokumen').select('*').order('created_at',{ascending:false});
-  docs=data||[];renderAll();
-}
-async function loadVids(){
-  const {data}=await sb.from('video_materi').select('*').order('created_at',{ascending:false});
-  vids=data||[];renderAll();
+async function loadBabs() {
+  const { data, error } = await sb.from('bab').select('*').order('created_at', { ascending: true });
+  if (error) console.error('Gagal memuat bab:', error.message);
+  babs = data || [];
+  renderAll();
 }
 
-async function initAdmin(){
-  if(!sb){
-    $('guardMsg').textContent='Konfigurasi config.js belum diisi.';
+async function loadDocs() {
+  const { data, error } = await sb.from('dokumen').select('*').order('created_at', { ascending: false });
+  if (error) console.error('Gagal memuat dokumen:', error.message);
+  docs = data || [];
+  renderAll();
+}
+
+async function loadVids() {
+  const { data, error } = await sb.from('video_materi').select('*').order('created_at', { ascending: false });
+  if (error) console.error('Gagal memuat video:', error.message);
+  vids = data || [];
+  renderAll();
+}
+
+async function initAdmin() {
+  if (!sb) {
+    $('guardMsg').textContent = 'Klien Supabase tidak dapat diinisialisasi.';
     return;
   }
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session){
-    $('guardMsg').textContent='Silakan login terlebih dahulu sebagai admin.';
-    $('goLoginBtn').hidden=false;
+
+  const { data: { session }, error: sessErr } = await sb.auth.getSession();
+  if (sessErr || !session) {
+    $('guardMsg').textContent = 'Silakan login terlebih dahulu sebagai admin.';
+    $('goLoginBtn').hidden = false;
     return;
   }
-  
-  // Perbaikan: Cek ID admin berdasarkan user yang sedang login
-  const {data:adm, error: admErr}=await sb.from('admins').select('id').eq('id', session.user.id).maybeSingle();
-  
-  if(admErr || !adm){
+
+  const { data: adm, error: admErr } = await sb
+    .from('admins')
+    .select('id')
+    .eq('id', session.user.id)
+    .maybeSingle();
+
+  if (admErr || !adm) {
     await sb.auth.signOut();
-    $('guardMsg').textContent='Akun Anda tidak memiliki hak akses admin.';
-    $('goLoginBtn').hidden=false;
+    $('guardMsg').textContent = 'Akun Anda tidak memiliki hak akses admin.';
+    $('goLoginBtn').hidden = false;
     return;
   }
 
-  $('guardBox').hidden=true;
-  $('adminPanel').hidden=false;
+  $('guardBox').hidden = true;
+  $('adminPanel').hidden = false;
 
-  $('openBabBtn').onclick=()=>{showForm('babForm');$('bKelas').value=kelas;$('bJudul').focus()};
-  $('openDocBtn').onclick=()=>{showForm('uploadForm');$('kls').value=kelas;$('judul').focus()};
-  $('openVidBtn').onclick=()=>{showForm('videoForm');$('vKelas').value=kelas;$('vJudul').focus()};
-  $('logoutBtn').onclick=async()=>{await sb.auth.signOut();window.location.href='login.html'};
+  $('openBabBtn').onclick = () => { showForm('babForm'); $('bKelas').value = kelas; $('bJudul').focus(); };
+  $('openDocBtn').onclick = () => { showForm('uploadForm'); $('kls').value = kelas; $('judul').focus(); };
+  $('openVidBtn').onclick = () => { showForm('videoForm'); $('vKelas').value = kelas; $('vJudul').focus(); };
+  $('logoutBtn').onclick = async () => { await sb.auth.signOut(); window.location.href = 'login.html'; };
 
-  $('babForm').onsubmit=async e=>{
+  $('babForm').onsubmit = async e => {
     e.preventDefault();
-    const judul=$('bJudul').value.trim(),ring=$('bRingkasan').value.trim();
-    if(judul.length<3||ring.length<10){say('bMsg','Isi judul dan materi (minimal 10 karakter).',true);return}
-    say('bMsg','Menyimpan…');
-    const {error}=await sb.from('bab').insert({
-      kelas:$('bKelas').value,
-      judul,
-      deskripsi:$('bDesk').value.trim()||null,
-      tujuan:$('bTujuan').value.trim()||null,
-      ringkasan:ring,
-      istilah:$('bIstilah').value.trim()||null
-    });
-    if(error){say('bMsg','Gagal menyimpan: '+error.message,true);return}
-    const k=$('bKelas').value;$('babForm').reset();$('bKelas').value=k;
-    say('bMsg','Materi berhasil diposting.');loadBabs();
-  };
-
-  $('uploadForm').onsubmit=async e=>{
-    e.preventDefault();
-    const f=$('berkas').files[0],judul=$('judul').value.trim();
-    if(!f||judul.length<3){say('upMsg','Isi judul dan pilih berkas.',true);return}
-    if(f.size>10*1024*1024){say('upMsg','Ukuran berkas maksimal 10 MB.',true);return}
-    say('upMsg','Mengunggah dokumen…');
-    const path='dokumen/'+Date.now()+'-'+f.name.replace(/[^\w.\-]+/g,'_');
-    const up=await sb.storage.from(BUCKET).upload(path,f,{contentType:f.type||undefined});
-    if(up.error){say('upMsg','Gagal mengunggah: '+up.error.message,true);return}
-    const ins=await sb.from('dokumen').insert({
-      judul,kelas:$('kls').value,path,nama_file:f.name,ukuran:f.size
-    });
-    if(ins.error){await sb.storage.from(BUCKET).remove([path]);say('upMsg','Gagal menyimpan data: '+ins.error.message,true);return}
-    $('uploadForm').reset();say('upMsg','Dokumen berhasil diunggah.');loadDocs();
-  };
-
-  $('videoForm').onsubmit=async e=>{
-    e.preventDefault();
-    const judul=$('vJudul').value.trim();
-    const sumber=$('vSumber').value;
-    const desk=$('vDesk').value.trim()||null;
-    const klsVid=$('vKelas').value;
-    if(judul.length<3){say('vMsg','Judul video minimal 3 karakter.',true);return}
-
-    say('vMsg','Menyimpan video…');
-    let payload={judul,kelas:klsVid,deskripsi:desk,video_url:null,storage_path:null};
-
-    if(sumber==='url'){
-      const u=$('vUrl').value.trim();
-      if(!u){say('vMsg','Masukkan tautan video terlebih dahulu.',true);return}
-      payload.video_url=u;
-    } else {
-      const vf=$('vBerkas').files[0];
-      if(!vf){say('vMsg','Pilih berkas video terlebih dahulu.',true);return}
-      if(vf.size>50*1024*1024){say('vMsg','Ukuran video maksimal 50 MB.',true);return}
-      const vPath='video/'+Date.now()+'-'+vf.name.replace(/[^\w.\-]+/g,'_');
-      const up=await sb.storage.from(BUCKET).upload(vPath,vf,{contentType:vf.type||'video/mp4'});
-      if(up.error){say('vMsg','Gagal mengunggah video: '+up.error.message,true);return}
-      payload.storage_path=vPath;
-      payload.video_url=pubUrl(vPath);
+    const judul = $('bJudul').value.trim();
+    const ring = $('bRingkasan').value.trim();
+    if (judul.length < 3 || ring.length < 10) {
+      say('bMsg', 'Isi judul dan materi (minimal 10 karakter).', true);
+      return;
     }
 
-    const {error}=await sb.from('video_materi').insert(payload);
-    if(error){
-      if(payload.storage_path)await sb.storage.from(BUCKET).remove([payload.storage_path]);
-      say('vMsg','Gagal menyimpan data video: '+error.message,true);return;
+    $('bSubmit').disabled = true;
+    say('bMsg', 'Menyimpan…');
+    try {
+      const { error } = await sb.from('bab').insert({
+        kelas: $('bKelas').value,
+        judul,
+        deskripsi: $('bDesk').value.trim() || null,
+        tujuan: $('bTujuan').value.trim() || null,
+        ringkasan: ring,
+        istilah: $('bIstilah').value.trim() || null
+      });
+      if (error) throw error;
+      const k = $('bKelas').value;
+      $('babForm').reset();
+      $('bKelas').value = k;
+      say('bMsg', 'Materi berhasil diposting.');
+      await loadBabs();
+    } catch (err) {
+      say('bMsg', 'Gagal menyimpan: ' + err.message, true);
+    } finally {
+      $('bSubmit').disabled = false;
     }
-    $('videoForm').reset();$('vSumber').dispatchEvent(new Event('change'));
-    say('vMsg','Video pembelajaran berhasil diposting.');loadVids();
   };
 
-  loadBabs();loadDocs();loadVids();
+  $('uploadForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = $('berkas').files[0];
+    const judul = $('judul').value.trim();
+    if (!f || judul.length < 3) {
+      say('upMsg', 'Isi judul dan pilih berkas.', true);
+      return;
+    }
+    if (f.size > 10 * 1024 * 1024) {
+      say('upMsg', 'Ukuran berkas maksimal 10 MB.', true);
+      return;
+    }
+
+    $('upSubmit').disabled = true;
+    say('upMsg', 'Mengunggah dokumen…');
+    const path = 'dokumen/' + Date.now() + '-' + safeName(f.name);
+
+    try {
+      const up = await sb.storage.from(BUCKET).upload(path, f, { contentType: f.type || undefined });
+      if (up.error) throw up.error;
+
+      const ins = await sb.from('dokumen').insert({
+        judul,
+        kelas: $('kls').value,
+        path,
+        nama_file: f.name,
+        ukuran: f.size
+      });
+      if (ins.error) {
+        await sb.storage.from(BUCKET).remove([path]);
+        throw ins.error;
+      }
+
+      const k = $('kls').value;
+      $('uploadForm').reset();
+      $('kls').value = k;
+      say('upMsg', 'Dokumen berhasil diunggah.');
+      await loadDocs();
+    } catch (err) {
+      say('upMsg', 'Gagal mengunggah: ' + err.message, true);
+    } finally {
+      $('upSubmit').disabled = false;
+    }
+  };
+
+  $('videoForm').onsubmit = async e => {
+    e.preventDefault();
+    const judul = $('vJudul').value.trim();
+    const sumber = $('vSumber').value;
+    const desk = $('vDesk').value.trim() || null;
+    const klsVid = $('vKelas').value;
+    if (judul.length < 3) {
+      say('vMsg', 'Judul video minimal 3 karakter.', true);
+      return;
+    }
+
+    $('vSubmit').disabled = true;
+    say('vMsg', 'Menyimpan video…');
+    let payload = { judul, kelas: klsVid, deskripsi: desk, video_url: null, storage_path: null };
+
+    try {
+      if (sumber === 'url') {
+        const u = $('vUrl').value.trim();
+        if (!u) {
+          say('vMsg', 'Masukkan tautan video terlebih dahulu.', true);
+          return;
+        }
+        payload.video_url = u;
+      } else {
+        const vf = $('vBerkas').files[0];
+        if (!vf) {
+          say('vMsg', 'Pilih berkas video terlebih dahulu.', true);
+          return;
+        }
+        if (vf.size > 50 * 1024 * 1024) {
+          say('vMsg', 'Ukuran video maksimal 50 MB.', true);
+          return;
+        }
+        const vPath = 'video/' + Date.now() + '-' + safeName(vf.name);
+        const up = await sb.storage.from(BUCKET).upload(vPath, vf, { contentType: vf.type || 'video/mp4' });
+        if (up.error) throw up.error;
+        payload.storage_path = vPath;
+        payload.video_url = pubUrl(vPath);
+      }
+
+      const { error } = await sb.from('video_materi').insert(payload);
+      if (error) {
+        if (payload.storage_path) await sb.storage.from(BUCKET).remove([payload.storage_path]);
+        throw error;
+      }
+
+      const k = $('vKelas').value;
+      $('videoForm').reset();
+      $('vKelas').value = k;
+      $('vSumber').dispatchEvent(new Event('change'));
+      say('vMsg', 'Video pembelajaran berhasil diposting.');
+      await loadVids();
+    } catch (err) {
+      say('vMsg', 'Gagal menyimpan data video: ' + err.message, true);
+    } finally {
+      $('vSubmit').disabled = false;
+    }
+  };
+
+  await Promise.all([loadBabs(), loadDocs(), loadVids()]);
 }
 
 initAdmin();
