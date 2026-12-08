@@ -19,14 +19,27 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--bod
 h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
 a{color:inherit}
 .wrap{max-width:900px;margin:0 auto;padding:0 20px}
-header.top{border-bottom:2px solid var(--line);background-color:var(--surface)}
+
+/* --- HEADER FIXED (DIAM DI ATAS) --- */
+header.top{
+  position: fixed; 
+  top: 0; 
+  left: 0; 
+  width: 100%; 
+  z-index: 1000;
+  border-bottom:2px solid var(--line); 
+  background-color: var(--surface);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
 .brand{font:800 1.15rem var(--head);text-decoration:none;color:var(--teal);display:flex;align-items:center;gap:12px}
 .brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
 nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted);padding-bottom:4px}
 nav a:hover{color:var(--teal)}
 nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px solid var(--gold)}
-main{padding:40px 0 60px}
+
+/* --- MAIN KONTEN (BERI JARAK AGAR TIDAK TERTUTUP HEADER) --- */
+main{padding-top: 120px; padding-bottom: 60px;}
 h1{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--teal);margin-bottom:8px}
 .intro{color:var(--ink);font-weight:500;margin-bottom:24px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);margin-bottom:22px}
@@ -201,7 +214,6 @@ function switchTab(tabId) {
 
 // --- FUNGSI UNDUH TEMPLATE EXCEL ---
 function unduhTemplate() {
-  // Data contoh (header + beberapa baris contoh)
   const data = [
     ["Pertanyaan", "Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E", "Jawaban"],
     ["Apa penyebab utama masalah ekonomi?", "Harga barang murah", "Kebutuhan tidak terbatas", "Terlalu banyak bank", "Rendahnya pajak", "Suku bunga naik", "B"],
@@ -209,12 +221,9 @@ function unduhTemplate() {
     ["Contoh Soal Ketiga (Hapus ini sebelum upload)", "Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E", "A"]
   ];
 
-  // Membuat worksheet & workbook
   const ws = XLSX.utils.aoa_to_sheet(data);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Template Soal");
-
-  // Mengunduh file
   XLSX.writeFile(wb, "Template_Soal_Ujian.xlsx");
 }
 
