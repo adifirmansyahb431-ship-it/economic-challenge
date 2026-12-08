@@ -102,7 +102,7 @@ function checkSession() {
 
 checkSession();
 
-// --- LOGIKA TOMBOL MASUK ---
+// --- LOGIKA TOMBOL MASUK (VIA RPC) ---
 $('loginForm').onsubmit = async (e) => {
   e.preventDefault();
   
@@ -123,30 +123,25 @@ $('loginForm').onsubmit = async (e) => {
   say('Memeriksa akun...');
 
   try {
-    // Cek ke tabel 'siswa' yang baru Anda buat
-    const { data, error } = await sb
-      .from('siswa')
-      .select('nisn, nama, kelas, password')
-      .eq('nisn', nisn)
-      .maybeSingle(); 
+    const { data, error } = await sb.rpc('login_siswa', {
+      p_nisn: nisn,
+      p_password: password
+    });
 
     if (error) throw error;
 
-    if (!data) {
-      say('NISN tidak terdaftar.', true);
-      return;
-    }
+    const siswaRow = Array.isArray(data) ? data[0] : data;
 
-    if (data.password !== password) {
-      say('Kata sandi salah.', true);
+    if (!siswaRow) {
+      say('NISN atau kata sandi salah.', true);
       return;
     }
 
     // Jika berhasil, simpan sesi
     const siswaData = {
-      nisn: data.nisn,
-      nama: data.nama,
-      kelas: data.kelas
+      nisn: siswaRow.nisn,
+      nama: siswaRow.nama,
+      kelas: siswaRow.kelas
     };
     sessionStorage.setItem('siswa_session', JSON.stringify(siswaData));
 
