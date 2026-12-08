@@ -3,150 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kelola Media (Admin) — Economic Challenge MAN 3 Bogor</title>
+<title>Kelola Media (Admin) — Economic Challenge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg: #FDE047;
-  --surface: #FFFFFF;
-  --ink: #1E3A8A;
-  --muted: #475569;
-  --line: #EAB308;
-  --teal: #1D4ED8;
-  --teal-ink: #FFFFFF;
-  --gold: #CA8A04;
-  --demand: #DC2626;
-  --soft: #FEF08A;
-  --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;
-  --body:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
+  --bg:#FDE047;--surface:#FFFFFF;--ink:#1E3A8A;--muted:#475569;--line:#EAB308;
+  --teal:#1D4ED8;--teal-ink:#FFFFFF;--gold:#CA8A04;--demand:#DC2626;--soft:#FEF08A;
+  --head:"Bricolage Grotesque",sans-serif; --body:"Plus Jakarta Sans",sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
-h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
+h1,h2,h3{font-family:var(--head);margin:0}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:900px;margin:0 auto;padding:0 20px}
 
-/* --- HEADER / KOP --- */
 header.top{border-bottom:2px solid var(--line); background-color: var(--surface);}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px; max-width: 1080px;}
-.brand{font:800 1.15rem var(--head);text-decoration:none; color: var(--teal); display: flex; align-items: center; gap: 12px;}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px;max-width:1080px}
+.brand{font:800 1.15rem var(--head);color: var(--teal); display: flex; align-items: center; gap: 12px;}
 .brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
-nav{display: flex; align-items: center; flex-wrap: wrap;}
-nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted); padding-bottom: 4px;}
+nav{display:flex; align-items:center; flex-wrap:wrap;}
+nav a{margin-left:18px;font-weight:500;color:var(--muted); padding-bottom: 4px;}
 nav a:hover{color:var(--teal)}
 nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px solid var(--gold)}
 
-/* --- MAIN KONTEN --- */
 main{padding:40px 0 60px}
 h1{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--teal);margin-bottom:8px}
 .intro{color:var(--ink);font-weight:500;margin-bottom:24px}
-
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);margin-bottom:22px}
 .card h2{font-size:1.2rem;color:var(--teal);margin-bottom:10px}
-
 label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px}
 input, select, textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 .95rem var(--body)}
 input:focus, select:focus, textarea:focus{outline:none; border-color:var(--teal); background:#fff;}
-
 .btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:11px 20px;border-radius:8px;border:0;cursor:pointer;margin-top:12px; transition:0.2s;}
 .btn:hover{background:#1E3A8A;}
 .btn.danger{background:transparent;color:var(--demand);border:1.5px solid var(--demand)}
 .btn.danger:hover{background:var(--demand);color:#fff}
 .btn.small{padding:6px 12px;font-size:.85rem;margin-top:0}
-
 table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}
 th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--soft);font-family:var(--head);color:var(--teal)}
+th{background:var(--soft);color:var(--teal)}
 .empty{text-align:center;color:var(--muted);padding:30px 10px;font-style:italic}
-
-/* FOOTER */
 footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-size:.9rem;text-align:center;background-color:var(--surface);font-weight:500}
-
-@media (max-width: 768px) {
-  header.top .wrap { flex-direction: column; align-items: flex-start; }
-  nav { margin-top: 10px; }
-  nav a { margin-left: 0; margin-right: 15px; margin-bottom: 5px; }
-}
 </style>
 </head>
 <body>
 
 <header class="top"><div class="wrap">
   <a class="brand" href="index-admin.html">
-    <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor" style="height: 45px; width: auto;">
+    <img src="logo_man_transparan.png" alt="Logo" style="height: 45px;">
     <div>Admin Panel<small>MAN 3 Bogor</small></div>
   </a>
-  
-  <nav aria-label="Navigasi admin">
+  <nav>
     <a href="index-admin.html">Dasbor</a>
     <a href="materi-admin.html">Kelola Materi</a>
     <a href="admin.html">Bank Soal</a>
     <a href="ujian-admin.html">Kelola Ujian</a>
     <a href="media-admin.html" aria-current="page">Kelola Media</a>
-    <a href="index.html" class="btn-login-header" style="background: var(--gold); padding: 8px 20px; border-radius: 8px; font-weight: 700;">Situs Siswa</a>
   </nav>
 </div></header>
 
 <main><div class="wrap">
   <h1>Kelola Media Pembelajaran</h1>
-  <p class="intro">Tambahkan tautan video YouTube atau unggah file video lokal untuk ditampilkan di halaman Media siswa.</p>
+  <p class="intro">Tambahkan video YouTube untuk ditampilkan di halaman Media siswa.</p>
 
   <div class="card">
-    <h2>Posting Media Baru</h2>
+    <h2>Posting Video Baru</h2>
     <form id="mediaForm">
-      <label for="judul">Judul Media / Video</label>
+      <label>Judul Video</label>
       <input type="text" id="judul" placeholder="Contoh: Pengantar Ilmu Ekonomi" required>
       
-      <label for="tipe">Tipe Media</label>
-      <select id="tipe">
-        <option value="youtube">Tautan YouTube</option>
-        <option value="video">File Video (URL Eksternal)</option>
-        <option value="artikel">Artikel / Teks Bacaan</option>
-      </select>
+      <label>URL YouTube (Video ID)</label>
+      <input type="text" id="url" placeholder="Contoh: https://www.youtube.com/watch?v=dQw4w9WgXcQ" required>
 
-      <label for="url">Tautan / URL</label>
-      <input type="url" id="url" placeholder="https://youtube.com/watch?v=... atau URL lainnya" required>
+      <label>Deskripsi Singkat (Opsional)</label>
+      <textarea id="desk" rows="3" placeholder="Tulis ringkasan video..."></textarea>
 
-      <label for="desk">Deskripsi Singkat (Opsional)</label>
-      <textarea id="desk" rows="3" placeholder="Tulis ringkasan singkat mengenai media ini..."></textarea>
-
-      <button type="submit" class="btn">Simpan Media</button>
+      <button type="submit" class="btn">Simpan Video</button>
     </form>
   </div>
 
   <div class="card">
-    <h2>Daftar Media Tersimpan</h2>
+    <h2>Daftar Video Tersimpan</h2>
     <div id="listMedia"></div>
   </div>
 </div></main>
 
-<footer>
-  <div class="wrap">
-    &copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.
-  </div>
-</footer>
+<footer><div class="wrap">&copy; 2026 <strong>Adi Firmansyah</strong>.</div></footer>
 
 <script>
 const KEY_MEDIA = 'media_bank';
 
 document.getElementById('mediaForm').onsubmit = (e) => {
   e.preventDefault();
-  
   const judul = document.getElementById('judul').value.trim();
-  const tipe = document.getElementById('tipe').value;
-  const url = document.getElementById('url').value.trim();
+  const rawUrl = document.getElementById('url').value.trim();
   const desk = document.getElementById('desk').value.trim();
 
-  if(!judul || !url) return alert('Judul dan URL wajib diisi!');
+  if(!judul || !rawUrl) return alert('Judul dan URL wajib diisi!');
+
+  // Ekstrak Video ID YouTube
+  let videoId = '';
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+  const match = rawUrl.match(regExp);
+  if (match && match[2].length === 11) {
+    videoId = match[2];
+  } else {
+    return alert('URL YouTube tidak valid!');
+  }
 
   const mediaBaru = {
     id: Date.now().toString(),
-    judul,
-    tipe,
-    url,
-    desk,
+    judul, videoId, desk,
     waktu: new Date().toISOString()
   };
 
@@ -156,7 +124,7 @@ document.getElementById('mediaForm').onsubmit = (e) => {
 
   document.getElementById('mediaForm').reset();
   renderMedia();
-  alert('Media berhasil ditambahkan!');
+  alert('Video berhasil ditambahkan!');
 };
 
 function renderMedia() {
@@ -164,30 +132,30 @@ function renderMedia() {
   const box = document.getElementById('listMedia');
 
   if (bank.length === 0) {
-    box.innerHTML = '<div class="empty">Belum ada media yang diunggah.</div>';
+    box.innerHTML = '<div class="empty">Belum ada video yang diunggah.</div>';
     return;
   }
 
-  // Urutkan dari yang terbaru
   bank.sort((a, b) => new Date(b.waktu) - new Date(a.waktu));
 
-  box.innerHTML = `<table><thead><tr><th>Judul & Deskripsi</th><th>Tipe</th><th>URL</th><th>Aksi</th></tr></thead><tbody>
+  box.innerHTML = `<table><thead><tr><th>Judul & Deskripsi</th><th>Aksi</th></tr></thead><tbody>
     ${bank.map(m => `
       <tr>
         <td>
           <strong>${m.judul}</strong><br>
           <small style="color:var(--muted)">${m.desk || '-'}</small>
         </td>
-        <td><span style="background:var(--soft); color:var(--teal); padding:2px 8px; border-radius:4px; font-size:0.8rem; font-weight:700">${m.tipe.toUpperCase()}</span></td>
-        <td><a href="${m.url}" target="_blank" style="color:var(--teal); text-decoration:underline;">Lihat</a></td>
-        <td><button class="btn danger small" onclick="hapusMedia('${m.id}')">Hapus</button></td>
+        <td>
+          <a href="https://youtu.be/${m.videoId}" target="_blank" class="btn ghost small" style="margin-right:5px; color:var(--teal); border-color:var(--teal); background:transparent; text-decoration:none;">Lihat</a>
+          <button class="btn danger small" onclick="hapusMedia('${m.id}')">Hapus</button>
+        </td>
       </tr>
     `).join('')}
   </tbody></table>`;
 }
 
 window.hapusMedia = (id) => {
-  if (!confirm('Hapus media ini?')) return;
+  if (!confirm('Hapus video ini?')) return;
   let bank = JSON.parse(localStorage.getItem(KEY_MEDIA)) || [];
   bank = bank.filter(m => m.id !== id);
   localStorage.setItem(KEY_MEDIA, JSON.stringify(bank));
