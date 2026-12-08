@@ -52,7 +52,7 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
 .ql-container{font-family:var(--body);font-size:1rem;background:#fff;color:#000;border-bottom-left-radius:8px;border-bottom-right-radius:8px}
 .ql-toolbar{border-top-left-radius:8px;border-top-right-radius:8px;background:#f8fafc}
 
-/* Memunculkan ikon Justify */
+/* Perbaikan Ikon Justify Quill */
 .ql-snow .ql-picker.ql-align .ql-picker-item[data-value="justify"]::before,
 .ql-snow .ql-picker.ql-align .ql-picker-label[data-value="justify"]::before {
     content: "\ea0c" !important; 
@@ -96,6 +96,12 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
         Format Kolom Excel/CSV (baris pertama header): <br>
         <strong>Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | Opsi E | Jawaban (A/B/C/D/E)</strong>
       </div>
+      
+      <!-- TOMBOL DOWNLOAD TEMPLATE -->
+      <div style="margin-bottom: 15px;">
+        <button class="btn ghost" type="button" onclick="unduhTemplate()" style="margin-left: 0;">⬇ Unduh Template Excel</button>
+      </div>
+
       <input type="file" id="fileExcel" accept=".xlsx, .xls, .csv" style="background:#fff">
       <p id="statusExcel" style="font-size:0.9rem; margin-top:10px; font-weight:bold; color:var(--teal)"></p>
     </div>
@@ -103,11 +109,9 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
     <!-- TAB MANUAL -->
     <div id="tab-manual" class="tab-content active">
       <label style="margin-top:16px">Pertanyaan</label>
-      <!-- Toolbar Pertanyaan: Bold, Italic, Underline, List, Align, Image, Table -->
       <div id="editorPertanyaan" style="height:150px; background:white; color:black;"></div>
       
       <label>Opsi A</label>
-      <!-- Toolbar Opsi: Hanya Align dan Bold/Italic agar ringkas -->
       <div id="editorOpsiA" style="height:80px; background:white; color:black;"></div>
       
       <label>Opsi B</label>
@@ -166,7 +170,6 @@ const KEY_HASIL = 'ujian_hasil';
 let draftSoal = []; 
 
 // --- KONFIGURASI TOOLBAR QUILL ---
-// Toolbar untuk Pertanyaan (Lengkap: Justify, List, Image, Table)
 const toolbarPertanyaan = [
   ['bold', 'italic', 'underline'],
   [{ 'list': 'ordered'}, { 'list': 'bullet' }],
@@ -176,14 +179,12 @@ const toolbarPertanyaan = [
   ['clean']
 ];
 
-// Toolbar untuk Opsi A-E (Ringkas: Cukup Justify, Bold/Italic)
 const toolbarOpsi = [
   ['bold', 'italic'],
   [{ 'align': ['', 'center', 'right', 'justify'] }],
   ['clean']
 ];
 
-// Inisialisasi Semua Editor Quill
 const qPertanyaan = new Quill('#editorPertanyaan', { theme: 'snow', modules: { toolbar: toolbarPertanyaan } });
 const qOpsiA = new Quill('#editorOpsiA', { theme: 'snow', modules: { toolbar: toolbarOpsi } });
 const qOpsiB = new Quill('#editorOpsiB', { theme: 'snow', modules: { toolbar: toolbarOpsi } });
@@ -196,6 +197,25 @@ function switchTab(tabId) {
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
   document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
   document.getElementById(`tab-${tabId}`).classList.add('active');
+}
+
+// --- FUNGSI UNDUH TEMPLATE EXCEL ---
+function unduhTemplate() {
+  // Data contoh (header + beberapa baris contoh)
+  const data = [
+    ["Pertanyaan", "Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E", "Jawaban"],
+    ["Apa penyebab utama masalah ekonomi?", "Harga barang murah", "Kebutuhan tidak terbatas", "Terlalu banyak bank", "Rendahnya pajak", "Suku bunga naik", "B"],
+    ["Jika harga naik, jumlah diminta cenderung...", "Naik", "Tetap", "Turun", "Tidak bisa diprediksi", "-", "C"],
+    ["Contoh Soal Ketiga (Hapus ini sebelum upload)", "Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E", "A"]
+  ];
+
+  // Membuat worksheet & workbook
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Template Soal");
+
+  // Mengunduh file
+  XLSX.writeFile(wb, "Template_Soal_Ujian.xlsx");
 }
 
 document.getElementById('btnTambahSoal').onclick = () => {
@@ -213,7 +233,6 @@ document.getElementById('btnTambahSoal').onclick = () => {
 
   draftSoal.push({ q: q, o: [a, b, c, d, e], a: ans });
   
-  // Reset Editor
   qPertanyaan.root.innerHTML = '';
   qOpsiA.root.innerHTML = '';
   qOpsiB.root.innerHTML = '';
@@ -238,7 +257,7 @@ document.getElementById('fileExcel').onchange = (e) => {
     let count = 0;
     for(let i = 1; i < json.length; i++) {
       const row = json[i];
-      if(!row || row.length < 7) continue; // Wajib 7 kolom
+      if(!row || row.length < 7) continue; 
       
       const q = row[0] || '';
       const o = [row[1] || '', row[2] || '', row[3] || '', row[4] || '', row[5] || ''];
