@@ -3,28 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kuis — Ruang Ekonomi MAN 3 Bogor</title>
+<title>Kuis — Economic Challenge MAN 3 Bogor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F2F6F4;--surface:#FFF;--ink:#122220;--muted:#475C59;--line:#CCDAD6;--teal:#0E5A55;--teal-ink:#FFF;--gold:#E0A526;--demand:#B5432C;--soft:#E3EEEA;--head:"Bricolage Grotesque",sans-serif;--body:"Plus Jakarta Sans",sans-serif}
-*{box-sizing:border-box}
+:root{
+  /* --- PALET WARNA: KUNING DOMINAN, BIRU, PUTIH --- */
+  --bg: #FDE047;           /* Kuning Cerah */
+  --surface: #FFFFFF;      /* Putih */
+  --ink: #1E3A8A;          /* Biru Tua */
+  --muted: #475569;        /* Abu-abu */
+  --line: #EAB308;         /* Kuning Emas */
+  --teal: #1D4ED8;         /* Biru Royal */
+  --teal-ink: #FFFFFF;     /* Putih */
+  --gold: #CA8A04;         /* Kuning Tua */
+  --demand: #DC2626;       /* Merah */
+  --supply: #1D4ED8;
+  --soft: #FEF08A;         /* Kuning Lembut */
+  --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#172554;--surface:#1E3A8A;--ink:#FEF08A;--muted:#93C5FD;--line:#3730A3;
+  --teal:#FDE047;--teal-ink:#1E3A8A;--gold:#FACC15;--demand:#F87171;--supply:#FDE047;--soft:#1E40AF;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#172554;--surface:#1E3A8A;--ink:#FEF08A;--muted:#93C5FD;--line:#3730A3;
+  --teal:#FDE047;--teal-ink:#1E3A8A;--gold:#FACC15;--demand:#F87171;--supply:#FDE047;--soft:#1E40AF;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
-h1,h2,h3{font-family:var(--head);margin:0 0 .4em}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
 a{color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 20px}
-header.top{border-bottom:1px solid var(--line);background:var(--bg)}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px;max-width:1080px}
-.brand{font:800 1.15rem var(--head);text-decoration:none}
+header.top{border-bottom:2px solid var(--line); background-color: var(--surface);}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px;max-width:1080px}
+.brand{font:800 1.15rem var(--head);text-decoration:none; color: var(--teal); display: flex; align-items: center; gap: 12px;}
 .brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
-nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted)}
-nav a.active,nav a:hover{color:var(--teal);font-weight:700}
+nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted); padding-bottom: 4px;}
+nav a:hover{color:var(--teal)}
+nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px solid var(--gold)}
 main{padding:40px 0 60px}
-.intro{color:var(--muted);margin-bottom:22px}
-.bar{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin-bottom:18px}
+h1{font-size:clamp(1.7rem,3.5vw,2.4rem);margin-bottom:8px; color: var(--teal);}
+.intro{color:var(--ink);margin-bottom:22px; font-weight:500;}
+.bar{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin-bottom:18px; border:1px solid var(--line);}
 .bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
-.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px}
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);}
 .meta{color:var(--muted);font-size:.85rem;margin-bottom:6px}
-h3.q{font-size:1.3rem;line-height:1.35;margin-bottom:16px}
+h3.q{font-size:1.3rem;line-height:1.35;margin-bottom:16px; color: var(--teal);}
 .opts{display:grid;gap:8px}
 .opts button{text-align:left;font:500 1rem var(--body);padding:12px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .opts button:hover:not(:disabled){border-color:var(--teal)}
@@ -33,14 +61,73 @@ h3.q{font-size:1.3rem;line-height:1.35;margin-bottom:16px}
 .fb{margin:14px 0 0;min-height:2em;font-size:.95rem}
 .btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:11px 20px;border-radius:8px;border:0;cursor:pointer;margin-top:12px}
 .result{text-align:center;padding:30px 10px}
-.result h2{font-size:2rem}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.9rem;text-align:center}
+.result h2{font-size:2rem; color: var(--teal);}
+footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-size:.9rem;text-align:center; background-color: var(--surface); font-weight: 500;}
+
+/* CSS TAMBAHAN UNTUK HEADER USER */
+.user-nav {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: 20px;
+  padding-left: 20px;
+  border-left: 2px solid var(--line);
+}
+.user-name {
+  font-weight: 700;
+  color: var(--teal);
+  font-size: 0.95rem;
+}
+.user-nisn {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.btn-logout {
+  background: transparent;
+  color: var(--demand);
+  border: 1.5px solid var(--demand);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: 0.2s;
+}
+.btn-logout:hover {
+  background: var(--demand);
+  color: white;
+}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html">Ruang Ekonomi<small>MAN 3 Bogor</small></a>
-  <nav><a href="index.html">Beranda</a><a href="materi.html">Materi</a><a class="active" href="kuis.html">Kuis</a><a href="ujian.html">Ruang Ujian</a><a href="media.html">Media</a></nav>
+  <a class="brand" href="index.html">
+    <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor" style="height: 45px; width: auto;">
+    <div>
+      Economic Challenge
+      <small>MAN 3 Bogor</small>
+    </div>
+  </a>
+  
+  <nav aria-label="Navigasi utama" style="display: flex; align-items: center;">
+    <a href="index.html">Beranda</a>
+    <a href="materi.html">Materi</a>
+    <a href="kuis.html" aria-current="page">Kuis</a>
+    <a href="ujian.html">Ruang Ujian</a>
+    <a href="media.html">Media</a>
+    
+    <!-- AREA USER (NAMA & NISN) -->
+    <div id="userArea" class="user-nav" style="display: none;">
+      <div style="display: flex; flex-direction: column; text-align: right; line-height: 1.2;">
+        <span class="user-name" id="navUserName">Nama Siswa</span>
+        <span class="user-nisn" id="navUserNisn">NISN: 0000000000</span>
+      </div>
+      <button id="navLogoutBtn" class="btn-logout">Keluar</button>
+    </div>
+    
+    <!-- TOMBOL LOGIN SISWA -->
+    <a href="login-siswa.html" id="navLoginBtn" class="btn small" style="margin-left: 20px;">Login Siswa</a>
+  </nav>
 </div></header>
 
 <main><div class="wrap">
@@ -50,9 +137,46 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
   <div class="quiz" id="quiz"></div>
 </div></main>
 
-<footer>Ruang Ekonomi — MAN 3 Bogor</footer>
+<footer>
+  <div class="wrap">&copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.</div>
+</footer>
 
 <script>
+// --- LOGIKA CEK LOGIN & TAMPILKAN NAMA + NISN ---
+document.addEventListener("DOMContentLoaded", () => {
+  const userArea = document.getElementById('userArea');
+  const navLoginBtn = document.getElementById('navLoginBtn');
+  const navUserName = document.getElementById('navUserName');
+  const navUserNisn = document.getElementById('navUserNisn');
+  const navLogoutBtn = document.getElementById('navLogoutBtn');
+
+  const siswaSession = sessionStorage.getItem('siswa_session');
+
+  if (siswaSession) {
+    try {
+      const siswa = JSON.parse(siswaSession);
+      navUserName.textContent = siswa.nama;
+      if (navUserNisn) {
+        navUserNisn.textContent = 'NISN: ' + siswa.nisn;
+      }
+      userArea.style.display = 'flex';
+      navLoginBtn.style.display = 'none';
+    } catch (e) {
+      console.error("Sesi rusak atau tidak valid", e);
+    }
+  }
+
+  if (navLogoutBtn) {
+    navLogoutBtn.addEventListener('click', () => {
+      if (confirm('Apakah Anda yakin ingin keluar dari akun siswa?')) {
+        sessionStorage.removeItem('siswa_session');
+        window.location.reload();
+      }
+    });
+  }
+});
+
+/* ---------- Kuis ---------- */
 const Q=[
  ["Apa penyebab utama masalah ekonomi?",["Harga barang terlalu murah","Kebutuhan tidak terbatas, sumber daya terbatas","Terlalu banyak bank","Rendahnya pajak"],1,"Kelangkaan terjadi karena kebutuhan tak terbatas sementara alat pemuas terbatas."],
  ["Jika harga naik dan hal lain tetap, jumlah diminta cenderung…",["Naik","Tetap","Turun","Tidak bisa diprediksi"],2,"Hukum permintaan: harga dan jumlah diminta bergerak berlawanan."],
