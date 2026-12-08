@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 
 <!-- TAMBAHAN: Library MathJax untuk merender rumus matematika (LaTeX) -->
 <script>
@@ -24,23 +24,51 @@
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
 <style>
+  /* Styling khusus area user di header */
+  .user-nav {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-left: 20px;
+    padding-left: 20px;
+    border-left: 2px solid var(--line);
+  }
+  .user-name {
+    font-weight: 700;
+    color: var(--teal);
+  }
+  .btn-logout {
+    background: transparent;
+    color: var(--demand);
+    border: 1.5px solid var(--demand);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: 0.2s;
+  }
+  .btn-logout:hover {
+    background: var(--demand);
+    color: white;
+  }
+
   /* Styling tambahan untuk halaman detail */
   .materi-detail-content { padding: 2rem 0; }
-  .materi-detail-content h1 { font-size: 2.5rem; margin-bottom: 1rem; color: #1a1a1a; }
-  .materi-detail-content h4 { margin-top: 2rem; margin-bottom: 0.75rem; font-size: 1.25rem; color: #333; }
+  .materi-detail-content h1 { font-size: 2.5rem; margin-bottom: 1rem; color: var(--teal); }
+  .materi-detail-content h4 { margin-top: 2rem; margin-bottom: 0.75rem; font-size: 1.25rem; color: var(--teal); }
   .materi-detail-content ul { padding-left: 1.5rem; margin-bottom: 1.5rem; }
   .materi-detail-content li { margin-bottom: 0.5rem; line-height: 1.6; }
-  .materi-detail-content p { line-height: 1.8; margin-bottom: 1rem; color: #444; white-space: pre-wrap; } /* Tambahan white-space: pre-wrap */
-  .materi-detail-content .chips span { display: inline-block; background: #eef2f5; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.85rem; margin-right: 0.5rem; margin-bottom: 0.5rem; color: #333; }
-  .back-btn { display: inline-block; margin-bottom: 2rem; text-decoration: none; font-weight: 500; color: #0066cc; }
+  .materi-detail-content p { line-height: 1.8; margin-bottom: 1rem; color: var(--ink); white-space: pre-wrap; } 
+  .materi-detail-content .chips span { display: inline-block; background: var(--soft); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.85rem; margin-right: 0.5rem; margin-bottom: 0.5rem; color: var(--teal); font-weight: 500;}
+  .back-btn { display: inline-block; margin-bottom: 2rem; text-decoration: none; font-weight: 500; color: var(--teal); }
   .back-btn:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <!-- BAGIAN LOGO DAN TEKS DIBUNGKUS DALAM SATU TAG <a> -->
+  <!-- BAGIAN LOGO DAN TEKS -->
   <a class="brand" href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
-    <!-- Pastikan nama file logo sesuai dengan yang ada di GitHub Anda -->
     <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor" style="height: 45px; width: auto;">
     <div>
       Economic Challenge
@@ -48,12 +76,21 @@
     </div>
   </a>
   
-  <nav aria-label="Navigasi utama">
+  <nav aria-label="Navigasi utama" style="display: flex; align-items: center;">
     <a href="index.html">Beranda</a>
     <a href="materi.html" aria-current="page">Materi</a>
     <a href="kuis.html">Kuis</a>
     <a href="ujian.html">Ruang Ujian</a>
     <a href="media.html">Media</a>
+    
+    <!-- AREA USER (Disembunyikan secara default jika belum login) -->
+    <div id="userArea" class="user-nav" style="display: none;">
+      <span class="user-name" id="navUserName">Siswa</span>
+      <button id="navLogoutBtn" class="btn-logout">Keluar</button>
+    </div>
+    
+    <!-- TOMBOL LOGIN (Muncul jika belum login) -->
+    <a href="login-siswa.html" id="navLoginBtn" class="btn small" style="margin-left: 20px;">Login Siswa</a>
   </nav>
 </div></header>
 
@@ -111,7 +148,38 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-/* ===== DATA MATERI ===== */
+// --- LOGIKA CEK LOGIN & LOGOUT SISWA DI HEADER ---
+document.addEventListener("DOMContentLoaded", () => {
+  const userArea = document.getElementById('userArea');
+  const navLoginBtn = document.getElementById('navLoginBtn');
+  const navUserName = document.getElementById('navUserName');
+  const navLogoutBtn = document.getElementById('navLogoutBtn');
+
+  // Cek sesi siswa di browser
+  const siswaSession = sessionStorage.getItem('siswa_session');
+
+  if (siswaSession) {
+    try {
+      const siswa = JSON.parse(siswaSession);
+      navUserName.textContent = siswa.nama; // Tampilkan nama siswa
+      userArea.style.display = 'flex';      // Tampilkan area user & tombol keluar
+      navLoginBtn.style.display = 'none';   // Sembunyikan tombol login
+    } catch (e) {
+      console.error("Sesi tidak valid", e);
+    }
+  }
+
+  // Fungsi Logout
+  navLogoutBtn.addEventListener('click', () => {
+    if (confirm('Apakah Anda yakin ingin keluar dari akun siswa?')) {
+      sessionStorage.removeItem('siswa_session'); // Hapus sesi login
+      window.location.reload(); // Refresh halaman
+    }
+  });
+});
+
+
+/* ===== DATA MATERI STATIS ===== */
 const M={
 X:[
 {t:"Kelangkaan dan Biaya Peluang",d:"Mengapa setiap orang harus memilih.",tp:["Menjelaskan kelangkaan sebagai inti masalah ekonomi","Menentukan biaya peluang dari pilihan sehari-hari"],r:"Kebutuhan manusia tidak terbatas, sedangkan sumber daya terbatas. Karena itu individu, usaha, dan pemerintah harus memilih berdasarkan skala prioritas. Setiap pilihan punya <b>biaya peluang</b>: nilai alternatif terbaik yang dikorbankan. Contoh: uang saku yang dipakai jajan berarti tidak jadi ditabung.",k:["kelangkaan","kebutuhan","skala prioritas","biaya peluang"]},
