@@ -9,8 +9,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F8FAFC; --surface:#FFFFFF; --ink:#0F172A; --muted:#64748B;
-  --line:#E2E8F0; --teal:#0F766E; --teal-ink:#FFFFFF;
+  /* Palet Warna sesuai screenshot materi.html */
+  --bg: #FDE047;           /* Kuning Cerah */
+  --surface: #FFFFFF;      /* Putih */
+  --ink: #1E3A8A;          /* Biru Tua (teks utama) */
+  --muted: #475569;        /* Abu-abu */
+  --line: #EAB308;         /* Kuning Emas */
+  --teal: #1D4ED8;         /* Biru Royal (tombol) */
+  --teal-ink: #FFFFFF;
+  --gold: #CA8A04;
+  --demand: #DC2626;
+  --soft: #FEF08A;
   --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;
   --body:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
 }
@@ -18,56 +27,79 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
 h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 
-/* KOP ASLI (TIDAK DIUBAH) */
-header.top{padding:24px 0}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between}
-.brand{font:800 1.1rem var(--head);}
-nav a{font-weight:500;color:var(--muted);font-size:.95rem}
+/* KOP HEADER PERSIS SEPERTI SCREENSHOT */
+header.top{border-bottom:2px solid var(--line); background-color: var(--surface);}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.brand{font:800 1.15rem var(--head);text-decoration:none; color: var(--teal); display: flex; align-items: center; gap: 12px;}
+.brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
+nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted); padding-bottom: 4px;}
 nav a:hover{color:var(--teal)}
+nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px solid var(--gold)}
+.btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:12px 22px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
+.btn.small { padding: 8px 18px; font-size: 0.9rem; }
 
-main{padding:20px 0 60px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:40px;box-shadow:0 4px 20px -2px rgba(0,0,0,0.05)}
-h1{font-size:2.2rem;font-weight:800;color:var(--ink);margin-bottom:12px;line-height:1.2}
-.intro{color:var(--muted);margin-bottom:24px;font-size:1rem}
+/* MAIN AREA */
+main{padding:40px 0 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:40px;box-shadow:0 4px 6px -1px rgba(0,0,0,0.1); max-width: 760px; margin: 0 auto;}
+h1{font-size:2.2rem;font-weight:800;color:var(--teal);margin-bottom:12px;line-height:1.2}
+.intro{color:var(--ink);margin-bottom:24px;font-size:1rem; font-weight:500;}
 
 .tags{display:flex;gap:10px;margin-bottom:30px;flex-wrap:wrap}
-.tag{background:#F1F5F9;color:var(--muted);font-size:.85rem;font-weight:600;padding:6px 14px;border-radius:99px}
+.tag{background:var(--soft);color:var(--teal);font-size:.85rem;font-weight:700;padding:6px 14px;border-radius:99px}
 
-label{display:block;font-weight:700;font-size:.9rem;margin:20px 0 8px}
-input, select{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:10px;font:400 1rem var(--body);color:var(--ink);background:var(--surface);outline:none;transition:border-color .2s}
-input:focus, select:focus{border-color:var(--teal)}
-.btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:14px 32px;border-radius:10px;border:0;cursor:pointer;margin-top:32px}
+label{display:block;font-weight:700;font-size:.9rem;margin:20px 0 8px; color: var(--ink);}
+input, select{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:10px;font:400 1rem var(--body);color:var(--ink);background:var(--bg);outline:none;transition:border-color .2s}
+input:focus, select:focus{border-color:var(--teal); background: #fff;}
+.btn-start{width:100%; margin-top:32px; padding:16px; font-size:1.1rem;}
 
+/* AREA UJIAN (Tampilan Siswa Mengerjakan) */
 #areaUjian{display:none}
 .header-ujian{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--line);padding-bottom:16px;margin-bottom:24px}
-.timer{font-weight:800;color:#DC2626;font-size:1.2rem}
+.timer{font-weight:800;color:var(--demand);font-size:1.2rem; background: #FEE2E2; padding: 4px 12px; border-radius: 8px;}
 .q-box{margin-bottom:32px; padding-bottom:24px; border-bottom:1px dashed var(--line);}
 .q-box:last-child{border-bottom:none}
-.q-text{font-weight:700;margin-bottom:16px;font-size:1.1rem; line-height:1.5;}
+.q-text{font-weight:700;margin-bottom:16px;font-size:1.1rem; line-height:1.5; color: var(--ink);}
 .q-text img, .opt-text img { max-width:100%; height:auto; border-radius:6px; margin:10px 0; }
 .q-text table, .opt-text table { width:100%; border-collapse:collapse; margin:10px 0; font-size:0.9rem; }
 .q-text th, .q-text td, .opt-text th, .opt-text td { border:1px solid var(--line); padding:6px; text-align:left; }
 
 .opts{display:grid;gap:10px}
-.opts label{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin:0;font-weight:400;transition:background .2s; background:#fff;}
-.opts label:hover{background:#F8FAFC}
+.opts label{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin:0;font-weight:400;transition:background .2s; background:var(--bg); color: var(--ink);}
+.opts label:hover{background:var(--soft)}
 .opts input[type="radio"], .opts input[type="checkbox"]{width:20px; height:20px; accent-color:var(--teal); margin-top:4px; cursor:pointer;}
 .opt-text { flex:1; }
-.tipe-badge { display:inline-block; background:#E2E8F0; color:#475569; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:4px; margin-bottom:8px; }
+.tipe-badge { display:inline-block; background:var(--teal); color:#fff; font-size:0.75rem; font-weight:700; padding:2px 10px; border-radius:4px; margin-bottom:8px; }
 
-@media(max-width:600px){.card{padding:24px}}
+@media(max-width:600px){.card{padding:24px} h1{font-size:1.8rem}}
 </style>
 </head>
 <body>
-<!-- KOP ASLI -->
+<!-- KOP PERSIS MATERI.HTML -->
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html">Ruang Ujian | MAN 3 Bogor</a>
-  <nav><a href="index.html">Kembali ke materi</a></nav>
+  <a class="brand" href="index.html">
+    <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor" style="height: 45px; width: auto;">
+    <div>
+      Economic Challenge
+      <small>MAN 3 Bogor</small>
+    </div>
+  </a>
+  
+  <nav aria-label="Navigasi utama" style="display: flex; align-items: center;">
+    <a href="index.html">Beranda</a>
+    <a href="materi.html">Materi</a>
+    <a href="ujian.html" aria-current="page">Ruang Ujian</a>
+    <a href="media.html">Media</a>
+    
+    <!-- TOMBOL LOGIN SISWA -->
+    <a href="login-siswa.html" id="navLoginBtn" class="btn small" style="margin-left: 20px;">Login Siswa</a>
+  </nav>
 </div></header>
 
 <main><div class="wrap">
+  
+  <!-- FORM AWAL -->
   <div class="card" id="formAwal">
     <h1 id="ujJudul">Ulangan Harian Ekonomi</h1>
     <p class="intro">Isi data diri dan kode ujian dari guru, lalu tekan Mulai.</p>
@@ -91,25 +123,28 @@ input:focus, select:focus{border-color:var(--teal)}
     <label>Kode ujian</label>
     <input type="text" id="inKode" placeholder="Contoh: UTS-2026">
     
-    <button class="btn" id="btnMulai">Mulai ujian</button>
+    <button class="btn btn-start" id="btnMulai">Mulai ujian</button>
   </div>
 
+  <!-- AREA MENGERJAKAN -->
   <div class="card" id="areaUjian">
     <div class="header-ujian">
-      <h2 id="h2Judul">Ujian</h2>
+      <h2 id="h2Judul" style="color: var(--teal); font-size: 1.4rem;">Ujian</h2>
       <div class="timer">⏱ <span id="waktu">00:00</span></div>
     </div>
     <div id="soalContainer"></div>
-    <button class="btn" id="btnSelesai" style="width:100%">Selesai & Kirim Jawaban</button>
+    <button class="btn btn-start" id="btnSelesai" style="background: var(--demand);">Selesai & Kirim Jawaban</button>
   </div>
 
+  <!-- AREA HASIL -->
   <div class="card" id="areaHasil" style="display:none; text-align:center;">
     <h2 style="color:var(--teal); font-size:2rem; margin-bottom:10px;">Ujian Selesai</h2>
     <p class="intro">Terima kasih telah mengerjakan.</p>
-    <div style="font-size:3rem; font-weight:800; color:var(--ink); margin:20px 0;" id="hasilSkor">0</div>
-    <p style="color:var(--muted)">Nilai telah direkam oleh sistem.</p>
-    <a href="index.html" class="btn">Kembali ke Beranda</a>
+    <div style="font-size:3.5rem; font-weight:800; color:var(--teal); margin:20px 0;" id="hasilSkor">0</div>
+    <p style="color:var(--muted); font-weight: 500;">Nilai telah direkam oleh sistem.</p>
+    <a href="index.html" class="btn" style="margin-top: 20px;">Kembali ke Beranda</a>
   </div>
+
 </div></main>
 
 <script>
