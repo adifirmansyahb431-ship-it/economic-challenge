@@ -2,164 +2,175 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Login Admin | Economic Challenge MAN 3 Bogor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login — Economic Challenge MAN 3 Bogor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<style>
+:root{
+  --bg:#FDE047;--surface:#FFFFFF;--ink:#1E3A8A;--muted:#475569;--line:#EAB308;
+  --teal:#1D4ED8;--teal-ink:#FFFFFF;--gold:#CA8A04;--demand:#DC2626;--soft:#FEF08A;
+  --head:"Bricolage Grotesque",sans-serif; --body:"Plus Jakarta Sans",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body); display:flex; flex-direction:column; min-height:100vh;}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
+a{color:inherit;text-decoration:none}
+
+/* KOP HEADER SEDERHANA */
+header.top{border-bottom:2px solid var(--line); background-color: var(--surface); width: 100%;}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 20px;max-width:1080px; margin: 0 auto;}
+.brand{font:800 1.15rem var(--head);color: var(--teal); display: flex; align-items: center; gap: 12px;}
+.brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
+nav{display:flex; align-items:center;}
+nav a{margin-left:18px;font-weight:500;color:var(--muted); padding-bottom: 4px;}
+nav a:hover{color:var(--teal)}
+nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px solid var(--gold)}
+
+/* MAIN AREA */
+main{flex:1; display:flex; align-items:center; justify-content:center; padding:40px 20px;}
+.login-card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:40px;width:100%;max-width:440px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);}
+.login-header{text-align:center; margin-bottom:30px;}
+.login-header img{height:60px; margin-bottom:10px;}
+.login-header h1{font-size:1.6rem; color:var(--teal);}
+.login-header p{color:var(--muted); font-size:0.9rem; margin-top:5px;}
+
+/* TABS */
+.tabs { display:flex; background:var(--bg); border-radius:8px; padding:4px; margin-bottom:20px; border:1px solid var(--line);}
+.tabs button { flex:1; background:transparent; border:none; padding:10px; font:700 0.95rem var(--body); color:var(--muted); border-radius:6px; cursor:pointer; transition:0.2s;}
+.tabs button.active { background:var(--surface); color:var(--teal); box-shadow:0 2px 4px rgba(0,0,0,0.05);}
+
+label{display:block;font-weight:700;font-size:.9rem;margin:16px 0 6px; color:var(--ink);}
+input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;font:400 1rem var(--body);color:var(--ink);background:var(--bg);outline:none; transition:0.2s;}
+input:focus{border-color:var(--teal); background:#fff;}
+
+.btn{display:block;width:100%;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:14px;border-radius:8px;border:0;cursor:pointer;margin-top:24px; transition:0.2s;}
+.btn:hover{background:#1E3A8A;}
+
+.back-link{display:block; text-align:center; margin-top:20px; font-size:0.9rem; color:var(--muted); font-weight:500;}
+.back-link:hover{color:var(--teal);}
+
+/* UTILITY */
+.hidden { display:none !important; }
+
+footer{border-top:2px solid var(--line);padding:20px 0;color:var(--teal);font-size:.9rem;text-align:center; background-color: var(--surface); font-weight: 500;}
+</style>
 </head>
 <body>
+
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html">Economic Challenge<small>MAN 3 Bogor</small></a>
+  <a class="brand" href="index.html">
+    <img src="logo_man_transparan.png" alt="Logo" style="height:40px; width:auto;">
+    <div>Economic Challenge<small>MAN 3 Bogor</small></div>
+  </a>
   <nav aria-label="Navigasi utama">
     <a href="index.html">Beranda</a>
     <a href="materi.html">Materi</a>
-    <a href="kuis.html">Kuis</a>
     <a href="ujian.html">Ruang Ujian</a>
     <a href="media.html">Media</a>
   </nav>
 </div></header>
 
 <main>
-<div class="pagehead"><div class="wrap">
-  <h1>Login Admin</h1>
-  <p>Masuk menggunakan akun guru/admin untuk mengelola materi pembelajaran dan dokumen di MAN 3 Bogor.</p>
-</div></div>
+  <div class="login-card">
+    <div class="login-header">
+      <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor">
+      <h1>Masuk Akun</h1>
+      <p>Pilih peran Anda untuk melanjutkan</p>
+    </div>
 
-<section class="block"><div class="wrap">
-  <div class="panel form" id="statusBox" hidden>
-    <h3>Status sesi admin</h3>
-    <p id="sessionInfo"></p>
-    <a class="btn small" href="materi-admin.html">Ke halaman kelola materi</a>
-    <button class="btn ghost small" type="button" id="logoutBtn">Keluar</button>
+    <!-- Tab Pilihan Login -->
+    <div class="tabs">
+      <button class="active" id="tabSiswa" onclick="switchTab('siswa')">Siswa</button>
+      <button id="tabAdmin" onclick="switchTab('admin')">Admin / Guru</button>
+    </div>
+
+    <!-- FORM LOGIN SISWA -->
+    <form id="formSiswa" onsubmit="loginSiswa(event)">
+      <label>Nama Lengkap</label>
+      <input type="text" id="siswaNama" placeholder="Ketik nama lengkap" required>
+      
+      <label>NISN</label>
+      <input type="text" id="siswaNisn" placeholder="Ketik NISN" required>
+      
+      <button type="submit" class="btn">Masuk sebagai Siswa</button>
+    </form>
+
+    <!-- FORM LOGIN ADMIN -->
+    <form id="formAdmin" class="hidden" onsubmit="loginAdmin(event)">
+      <label>Username Admin</label>
+      <input type="text" id="adminUser" placeholder="Ketik username" required>
+      
+      <label>Password</label>
+      <input type="password" id="adminPass" placeholder="Ketik password" required>
+      
+      <button type="submit" class="btn" style="background:var(--gold);">Masuk sebagai Admin</button>
+    </form>
+
+    <a href="index.html" class="back-link">&larr; Kembali ke Beranda</a>
   </div>
-
-  <form class="panel form" id="loginForm">
-    <h3>Masuk akun admin</h3>
-    <label for="em">Email</label>
-    <input id="em" type="email" autocomplete="username" required>
-    <label for="pw">Kata sandi</label>
-    <input id="pw" type="password" autocomplete="current-password" required>
-    <p class="msg" id="loginMsg" role="status"></p>
-    <button class="btn" type="submit" id="submitBtn">Masuk</button>
-    <a class="btn ghost" href="login-siswa.html">Login Siswa (NISN)</a>
-  </form>
-</div></section>
 </main>
 
 <footer>
-  <div class="wrap">
-    &copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.
-  </div>
+  <div class="wrap">&copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.</div>
 </footer>
 
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-const $ = id => document.getElementById(id);
-
-const SUPABASE_URL = "https://hoxriyrfeauvdivzcefy.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_RtHkJ7cC03fW7wQR6nwySw_Zsx8ZQMB"; // ganti dengan kunci publishable lengkapnya
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-function say(t, err) {
-  const e = $('loginMsg');
-  e.textContent = t || '';
-  e.classList.toggle('err', !!err);
-}
-
-function showLoggedIn(email) {
-  $('loginForm').hidden = true;
-  $('statusBox').hidden = false;
-  $('sessionInfo').textContent = 'Anda sudah masuk sebagai ' + email + '.';
-}
-
-function showLoggedOut() {
-  $('statusBox').hidden = true;
-  $('loginForm').hidden = false;
-}
-
-async function isAdminUser(userId) {
-  const { data, error } = await supabase
-    .from('admins')
-    .select('id')
-    .eq('id', userId)
-    .maybeSingle();
-
-  if (error) throw error;
-  return !!data;
-}
-
-let redirecting = false;
-
-supabase.auth.onAuthStateChange(async (_event, session) => {
-  if (redirecting) return;
-
-  const user = session?.user;
-  if (!user) {
-    showLoggedOut();
-    return;
+<script>
+// Fungsi ganti tab
+function switchTab(tipe) {
+  document.getElementById('tabSiswa').classList.remove('active');
+  document.getElementById('tabAdmin').classList.remove('active');
+  
+  if(tipe === 'siswa') {
+    document.getElementById('tabSiswa').classList.add('active');
+    document.getElementById('formSiswa').classList.remove('hidden');
+    document.getElementById('formAdmin').classList.add('hidden');
+  } else {
+    document.getElementById('tabAdmin').classList.add('active');
+    document.getElementById('formAdmin').classList.remove('hidden');
+    document.getElementById('formSiswa').classList.add('hidden');
   }
+}
 
-  try {
-    const allowed = await isAdminUser(user.id);
-    if (!allowed) {
-      await supabase.auth.signOut();
-      showLoggedOut();
-      say('Akun ini tidak terdaftar sebagai admin.', true);
-      return;
-    }
-    showLoggedIn(user.email);
-  } catch (err) {
-    console.error(err);
-    showLoggedOut();
-    say('Gagal memverifikasi status admin: ' + err.message, true);
-  }
-});
-
-$('loginForm').onsubmit = async (e) => {
+// Proses Login Siswa
+function loginSiswa(e) {
   e.preventDefault();
-  $('submitBtn').disabled = true;
-  say('Memeriksa akun…');
+  const nama = document.getElementById('siswaNama').value.trim();
+  const nisn = document.getElementById('siswaNisn').value.trim();
 
-  try {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: $('em').value.trim(),
-      password: $('pw').value
-    });
-
-    if (error) throw error;
-
-    const allowed = await isAdminUser(data.user.id);
-    if (!allowed) {
-      await supabase.auth.signOut();
-      $('submitBtn').disabled = false;
-      say('Akun ini tidak terdaftar sebagai admin.', true);
-      return;
-    }
-
-    redirecting = true;
-    $('pw').value = '';
-    $('submitBtn').disabled = false;
-    say('Berhasil masuk. Mengarahkan ke halaman materi…', false);
-    setTimeout(() => {
-      window.location.href = 'materi-admin.html';
-    }, 500);
-  } catch (err) {
-    console.error(err);
-    $('submitBtn').disabled = false;
-    say('Email atau kata sandi salah.', true);
+  if(nama && nisn) {
+    // Simpan sesi siswa ke sessionStorage
+    const siswaSession = { nama: nama, nisn: nisn };
+    sessionStorage.setItem('siswa_session', JSON.stringify(siswaSession));
+    
+    // Arahkan ke halaman utama siswa
+    window.location.href = 'index.html';
   }
-};
+}
 
-$('logoutBtn').onclick = async () => {
-  await supabase.auth.signOut();
-  say('');
-  showLoggedOut();
-  $('em').focus();
-};
+// Proses Login Admin
+function loginAdmin(e) {
+  e.preventDefault();
+  const user = document.getElementById('adminUser').value.trim();
+  const pass = document.getElementById('adminPass').value.trim();
+
+  // ==========================================
+  // GANTI 'admin' DAN 'admin123' DI BAWAH INI
+  // DENGAN USERNAME & PASSWORD RAHASIA ANDA
+  // ==========================================
+  if(user === 'admin' && pass === 'admin123') {
+    
+    // Simpan sesi admin (opsional, untuk validasi di halaman admin)
+    sessionStorage.setItem('admin_session', 'aktif');
+    
+    // Arahkan ke Dasbor Admin
+    window.location.href = 'index-admin.html';
+  } else {
+    alert('Username atau Password Admin salah!');
+  }
+}
 </script>
+
 </body>
 </html>
