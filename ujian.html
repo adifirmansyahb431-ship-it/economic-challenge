@@ -9,13 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F8FAFC; /* Putih keabu-abuan sesuai screenshot */
-  --surface:#FFFFFF;
-  --ink:#0F172A;
-  --muted:#64748B;
-  --line:#E2E8F0;
-  --teal:#0F766E; /* Hijau tua tombol di screenshot */
-  --teal-ink:#FFFFFF;
+  --bg:#F8FAFC; --surface:#FFFFFF; --ink:#0F172A; --muted:#64748B;
+  --line:#E2E8F0; --teal:#0F766E; --teal-ink:#FFFFFF;
   --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;
   --body:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
 }
@@ -25,7 +20,7 @@ h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:760px;margin:0 auto;padding:0 20px}
 
-/* Header Minimalis sesuai Screenshot */
+/* KOP ASLI (TIDAK DIUBAH) */
 header.top{padding:24px 0}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between}
 .brand{font:800 1.1rem var(--head);}
@@ -45,36 +40,41 @@ input, select{width:100%;padding:14px 16px;border:1px solid var(--line);border-r
 input:focus, select:focus{border-color:var(--teal)}
 .btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:14px 32px;border-radius:10px;border:0;cursor:pointer;margin-top:32px}
 
-/* Area Ujian */
 #areaUjian{display:none}
 .header-ujian{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--line);padding-bottom:16px;margin-bottom:24px}
 .timer{font-weight:800;color:#DC2626;font-size:1.2rem}
-.q-box{margin-bottom:24px}
-.q-text{font-weight:700;margin-bottom:16px;font-size:1.1rem}
+.q-box{margin-bottom:32px; padding-bottom:24px; border-bottom:1px dashed var(--line);}
+.q-box:last-child{border-bottom:none}
+.q-text{font-weight:700;margin-bottom:16px;font-size:1.1rem; line-height:1.5;}
+.q-text img, .opt-text img { max-width:100%; height:auto; border-radius:6px; margin:10px 0; }
+.q-text table, .opt-text table { width:100%; border-collapse:collapse; margin:10px 0; font-size:0.9rem; }
+.q-text th, .q-text td, .opt-text th, .opt-text td { border:1px solid var(--line); padding:6px; text-align:left; }
+
 .opts{display:grid;gap:10px}
-.opts label{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin:0;font-weight:400;transition:background .2s}
+.opts label{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin:0;font-weight:400;transition:background .2s; background:#fff;}
 .opts label:hover{background:#F8FAFC}
-.opts input[type="radio"]{width:auto;accent-color:var(--teal)}
+.opts input[type="radio"], .opts input[type="checkbox"]{width:20px; height:20px; accent-color:var(--teal); margin-top:4px; cursor:pointer;}
+.opt-text { flex:1; }
+.tipe-badge { display:inline-block; background:#E2E8F0; color:#475569; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:4px; margin-bottom:8px; }
 
 @media(max-width:600px){.card{padding:24px}}
 </style>
 </head>
 <body>
+<!-- KOP ASLI -->
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html">Ruang Ujian | MAN 3 Bogor</a>
   <nav><a href="index.html">Kembali ke materi</a></nav>
 </div></header>
 
 <main><div class="wrap">
-  <!-- FORM AWAL -->
   <div class="card" id="formAwal">
-    <h1 id="ujJudul">Ulangan Harian Ekonomi: Pasar dan Harga</h1>
+    <h1 id="ujJudul">Ulangan Harian Ekonomi</h1>
     <p class="intro">Isi data diri dan kode ujian dari guru, lalu tekan Mulai.</p>
     
     <div class="tags">
       <span class="tag" id="tagSoal">0 soal</span>
       <span class="tag" id="tagDurasi">0 menit</span>
-      <span class="tag">Pilihan ganda</span>
     </div>
 
     <label>Nama lengkap</label>
@@ -94,17 +94,15 @@ input:focus, select:focus{border-color:var(--teal)}
     <button class="btn" id="btnMulai">Mulai ujian</button>
   </div>
 
-  <!-- AREA MENGERJAKAN -->
   <div class="card" id="areaUjian">
     <div class="header-ujian">
       <h2 id="h2Judul">Ujian</h2>
       <div class="timer">⏱ <span id="waktu">00:00</span></div>
     </div>
     <div id="soalContainer"></div>
-    <button class="btn" id="btnSelesai">Selesai & Kirim Jawaban</button>
+    <button class="btn" id="btnSelesai" style="width:100%">Selesai & Kirim Jawaban</button>
   </div>
 
-  <!-- AREA HASIL -->
   <div class="card" id="areaHasil" style="display:none; text-align:center;">
     <h2 style="color:var(--teal); font-size:2rem; margin-bottom:10px;">Ujian Selesai</h2>
     <p class="intro">Terima kasih telah mengerjakan.</p>
@@ -118,18 +116,7 @@ input:focus, select:focus{border-color:var(--teal)}
 let ujianAktif = null;
 let waktuSisa = 0;
 let timerInterval = null;
-let jawabanSiswa = [];
 let dataSiswa = {};
-
-// Fungsi inisialisasi awal (cek jika ada parameter kode di URL misal: ujian.html?kode=UTS)
-document.addEventListener("DOMContentLoaded", () => {
-  const urlParams = new URLSearchParams(window.location.search);
-  const kodeUrl = urlParams.get('kode');
-  if(kodeUrl) {
-    document.getElementById('inKode').value = kodeUrl;
-    cekKodeUjian();
-  }
-});
 
 document.getElementById('inKode').addEventListener('blur', cekKodeUjian);
 
@@ -154,7 +141,6 @@ document.getElementById('btnMulai').onclick = () => {
 
   if(!nama || !kelas || !kode) return alert('Lengkapi Nama, Kelas, dan Kode Ujian!');
   
-  // Ambil ulang data dari storage untuk memastikan valid
   const bank = JSON.parse(localStorage.getItem('ujian_bank')) || {};
   if(!bank[kode]) return alert('Kode ujian tidak ditemukan atau tidak valid!');
   
@@ -170,24 +156,49 @@ function mulaiUjian() {
   document.getElementById('areaUjian').style.display = 'block';
   document.getElementById('h2Judul').textContent = ujianAktif.judul;
   
-  // Render Soal
   const container = document.getElementById('soalContainer');
-  container.innerHTML = ujianAktif.soal.map((s, i) => `
-    <div class="q-box">
-      <div class="q-text">${i+1}. ${s.q}</div>
-      <div class="opts">
-        ${s.o.map((opt, j) => `
-          <label>
-            <input type="radio" name="q_${i}" value="${j}">
-            ${opt}
-          </label>
-        `).join('')}
-      </div>
-    </div>
-  `).join('');
+  
+  container.innerHTML = ujianAktif.soal.map((s, i) => {
+    let inputType = 'radio'; 
+    let badge = 'Pilihan Ganda';
+    let optsHtml = '';
 
-  // Mulai Timer
-  waktuSisa = ujianAktif.durasi * 60; // konversi ke detik
+    if (s.tipe === 'bs') {
+      badge = 'Benar / Salah';
+      optsHtml = ['BENAR', 'SALAH'].map((opt, j) => `
+        <label>
+          <input type="radio" name="q_${i}" value="${opt}">
+          <div class="opt-text">${opt}</div>
+        </label>
+      `).join('');
+    } else if (s.tipe === 'pgk') {
+      inputType = 'checkbox'; 
+      badge = 'PG Kompleks (Pilih lebih dari satu)';
+      optsHtml = s.o.map((opt, j) => `
+        <label>
+          <input type="${inputType}" name="q_${i}" value="${j}">
+          <div class="opt-text"><strong>${String.fromCharCode(65+j)}.</strong> ${opt}</div>
+        </label>
+      `).join('');
+    } else {
+      optsHtml = s.o.map((opt, j) => `
+        <label>
+          <input type="radio" name="q_${i}" value="${j}">
+          <div class="opt-text"><strong>${String.fromCharCode(65+j)}.</strong> ${opt}</div>
+        </label>
+      `).join('');
+    }
+
+    return `
+      <div class="q-box">
+        <div class="tipe-badge">${badge}</div>
+        <div class="q-text">${i+1}. ${s.q}</div>
+        <div class="opts">${optsHtml}</div>
+      </div>
+    `;
+  }).join('');
+
+  waktuSisa = ujianAktif.durasi * 60; 
   updateTimerDisplay();
   timerInterval = setInterval(() => {
     waktuSisa--;
@@ -207,7 +218,7 @@ function updateTimerDisplay() {
 }
 
 document.getElementById('btnSelesai').onclick = () => {
-  if(confirm('Apakah Anda yakin ingin menyelesaikan ujian? Pastikan semua soal sudah dijawab.')) {
+  if(confirm('Apakah Anda yakin ingin menyelesaikan ujian?')) {
     kumpulkanJawaban();
   }
 };
@@ -215,30 +226,44 @@ document.getElementById('btnSelesai').onclick = () => {
 function kumpulkanJawaban() {
   clearInterval(timerInterval);
   
-  // Hitung Skor
   let benar = 0;
+  
   ujianAktif.soal.forEach((s, i) => {
-    const checked = document.querySelector(`input[name="q_${i}"]:checked`);
-    if(checked && parseInt(checked.value) === s.a) {
-      benar++;
+    let isCorrect = false;
+    const name = `q_${i}`;
+
+    if (s.tipe === 'bs') {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      if (checked && checked.value === s.a) isCorrect = true;
+    } 
+    else if (s.tipe === 'pgk') {
+      const checked = Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => parseInt(cb.value)).sort();
+      const kunci = Array.isArray(s.a) ? s.a.sort() : [];
+      if (checked.length === kunci.length && JSON.stringify(checked) === JSON.stringify(kunci)) {
+        isCorrect = true;
+      }
+    } 
+    else {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      if (checked && parseInt(checked.value) === s.a) isCorrect = true;
     }
+
+    if (isCorrect) benar++;
   });
 
   const skorAkhir = Math.round((benar / ujianAktif.soal.length) * 100);
 
-  // Simpan ke database lokal
   const hasil = JSON.parse(localStorage.getItem('ujian_hasil')) || [];
   hasil.push({
     waktu: new Date().toISOString(),
     nama: dataSiswa.nama,
     kelas: dataSiswa.kelas,
     kode: dataSiswa.kode,
-    skor: skorAkhir,
+    skor: benar,
     total: ujianAktif.soal.length
   });
   localStorage.setItem('ujian_hasil', JSON.stringify(hasil));
 
-  // Tampilkan Hasil
   document.getElementById('areaUjian').style.display = 'none';
   document.getElementById('areaHasil').style.display = 'block';
   document.getElementById('hasilSkor').textContent = skorAkhir;
