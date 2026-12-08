@@ -9,19 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* --- PALET WARNA BARU: KUNING DOMINAN, BIRU, PUTIH --- */
-  --bg: #FDE047;           /* KUNING CERAH/STABILO (Latar Belakang Utama) */
-  --surface: #FFFFFF;      /* Putih untuk kartu, panel, header, footer */
-  --ink: #1E3A8A;          /* Biru Tua untuk teks utama (sangat kontras) */
-  --muted: #475569;        /* Abu-abu kebiruan untuk teks sekunder */
-  --line: #EAB308;         /* Kuning Tua/Emas untuk garis batas (border) agar tegas */
-  --teal: #1D4ED8;         /* Biru Royal untuk tombol, tab aktif, dan aksen */
-  --teal-ink: #FFFFFF;     /* Teks putih di dalam tombol biru */
-  --gold: #CA8A04;         /* Kuning gelap untuk aksen garis tepi kartu */
-  --demand: #DC2626;       /* Merah (untuk tombol hapus/error) */
+  /* --- PALET WARNA: KUNING DOMINAN, BIRU, PUTIH --- */
+  --bg: #FDE047;           /* Kuning Cerah */
+  --surface: #FFFFFF;      /* Putih */
+  --ink: #1E3A8A;          /* Biru Tua */
+  --muted: #475569;        /* Abu-abu */
+  --line: #EAB308;         /* Kuning Emas */
+  --teal: #1D4ED8;         /* Biru Royal */
+  --teal-ink: #FFFFFF;     /* Putih */
+  --gold: #CA8A04;         /* Kuning Tua */
+  --demand: #DC2626;       /* Merah */
   --supply: #1D4ED8;       
-  --soft: #FEF08A;         /* Kuning Lembut (lebih terang dari bg) untuk kotak info/chips */
-  --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
+  --soft: #FEF08A;         /* Kuning Lembut */
+  --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -86,14 +87,46 @@ section .intro{color:var(--ink);max-width:60ch;margin:0 0 28px; font-weight: 500
 .fb{margin:14px 0 0;min-height:3em;font-size:.95rem}
 footer{border-top:2px solid var(--line);padding:28px 0;color:var(--teal);font-size:.9rem;text-align:center; background-color: var(--surface); font-weight: 500;}
 @media (max-width:820px){.hero .wrap{grid-template-columns:1fr}nav a{margin:0 14px 0 0}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* CSS TAMBAHAN UNTUK HEADER USER */
+.user-nav {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: 20px;
+  padding-left: 20px;
+  border-left: 2px solid var(--line);
+}
+.user-name {
+  font-weight: 700;
+  color: var(--teal);
+  font-size: 0.95rem;
+}
+.user-nisn {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.btn-logout {
+  background: transparent;
+  color: var(--demand);
+  border: 1.5px solid var(--demand);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: 0.2s;
+}
+.btn-logout:hover {
+  background: var(--demand);
+  color: white;
+}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <!-- PERUBAHAN LOGO DI SINI -->
+  <!-- LOGO DAN TEKS SEJAJAR -->
   <a class="brand" href="index.html">
-    <!-- Pastikan Anda sudah mengunggah file logo.png ke repository GitHub Anda -->
     <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor" style="height: 45px; width: auto;">
     <div>
       Economic Challenge
@@ -101,12 +134,24 @@ footer{border-top:2px solid var(--line);padding:28px 0;color:var(--teal);font-si
     </div>
   </a>
   
-  <nav aria-label="Navigasi utama">
+  <nav aria-label="Navigasi utama" style="display: flex; align-items: center;">
     <a href="index.html" aria-current="page">Beranda</a>
     <a href="materi.html">Materi</a>
     <a href="kuis.html">Kuis</a>
     <a href="ujian.html">Ruang Ujian</a>
     <a href="media.html">Media</a>
+    
+    <!-- AREA USER (NAMA & NISN) -->
+    <div id="userArea" class="user-nav" style="display: none;">
+      <div style="display: flex; flex-direction: column; text-align: right; line-height: 1.2;">
+        <span class="user-name" id="navUserName">Nama Siswa</span>
+        <span class="user-nisn" id="navUserNisn">NISN: 0000000000</span>
+      </div>
+      <button id="navLogoutBtn" class="btn-logout">Keluar</button>
+    </div>
+    
+    <!-- TOMBOL LOGIN SISWA -->
+    <a href="login-siswa.html" id="navLoginBtn" class="btn small" style="margin-left: 20px;">Login Siswa</a>
   </nav>
 </div></header>
 
@@ -162,8 +207,48 @@ footer{border-top:2px solid var(--line);padding:28px 0;color:var(--teal);font-si
 </footer>
 
 <script>
+// --- LOGIKA CEK LOGIN & TAMPILKAN NAMA + NISN ---
+document.addEventListener("DOMContentLoaded", () => {
+  const userArea = document.getElementById('userArea');
+  const navLoginBtn = document.getElementById('navLoginBtn');
+  const navUserName = document.getElementById('navUserName');
+  const navUserNisn = document.getElementById('navUserNisn');
+  const navLogoutBtn = document.getElementById('navLogoutBtn');
+
+  // Ambil sesi siswa dari browser
+  const siswaSession = sessionStorage.getItem('siswa_session');
+
+  if (siswaSession) {
+    try {
+      const siswa = JSON.parse(siswaSession);
+      
+      // Tampilkan Nama dan NISN
+      navUserName.textContent = siswa.nama; 
+      if (navUserNisn) {
+        navUserNisn.textContent = 'NISN: ' + siswa.nisn; 
+      }
+      
+      // Ubah tampilan tombol
+      userArea.style.display = 'flex';      
+      navLoginBtn.style.display = 'none';   
+    } catch (e) {
+      console.error("Sesi rusak atau tidak valid", e);
+    }
+  }
+
+  // Logika Logout
+  if (navLogoutBtn) {
+    navLogoutBtn.addEventListener('click', () => {
+      if (confirm('Apakah Anda yakin ingin keluar dari akun siswa?')) {
+        sessionStorage.removeItem('siswa_session'); 
+        window.location.reload(); 
+      }
+    });
+  }
+});
+
+/* ---------- Simulasi ---------- */
 (function(){
-  /* ---------- Simulasi ---------- */
   var d=0,s=0,P=40,svg=document.getElementById('chart'),NS='http://www.w3.org/2000/svg';
   function X(q){return 44+q/140*360}
   function Y(p){return 250-p/100*230}
