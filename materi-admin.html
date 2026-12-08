@@ -2,11 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kelola Materi (Admin) | Economic Challenge MAN 3 Bogor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+
 <style>
 :root{
   --bg:#FDE047;--surface:#FFFFFF;--ink:#1E3A8A;--muted:#475569;--line:#EAB308;
@@ -19,9 +20,22 @@ h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:900px;margin:0 auto;padding:0 20px}
 
-/* KOP HEADER */
-header.top{border-bottom:2px solid var(--line); background-color: var(--surface);}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px; max-width: 1080px;}
+/* --- PERBAIKAN HEADER (FIXED) --- */
+header.top{
+  position: fixed; /* Mengubah sticky menjadi fixed */
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  border-bottom:2px solid var(--line); 
+  background-color: var(--surface);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+header.top .wrap{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-top:14px;padding-bottom:14px; 
+  max-width: 1080px;
+}
 .brand{font:800 1.15rem var(--head);text-decoration:none; color: var(--teal); display: flex; align-items: center; gap: 12px;}
 .brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
 nav{display:flex; align-items:center; flex-wrap:wrap;}
@@ -29,7 +43,11 @@ nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted); 
 nav a:hover{color:var(--teal)}
 nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px solid var(--gold)}
 
-main{padding:40px 0 60px}
+/* --- MAIN KONTEN --- */
+main{
+  padding-top: 110px; /* Memberi ruang agar konten tidak tertutup header fixed */
+  padding-bottom: 60px;
+}
 h1{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--teal);margin-bottom:8px}
 .intro{color:var(--ink);font-weight:500;margin-bottom:24px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);margin-bottom:22px}
@@ -48,7 +66,15 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-
 th{background:var(--soft);color:var(--teal)}
 .empty{text-align:center;color:var(--muted);padding:30px 10px;font-style:italic}
 footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-size:.9rem;text-align:center;background-color:var(--surface);font-weight:500}
-.ql-container{font-family:var(--body);font-size:1rem;background:#fff;color:#000;}
+
+/* --- PERBAIKAN CSS QUILL --- */
+.ql-snow .ql-picker.ql-align .ql-picker-item[data-value="justify"]::before,
+.ql-snow .ql-picker.ql-align .ql-picker-label[data-value="justify"]::before,
+.ql-snow .ql-toolbar button.ql-align[value="justify"]::before {
+    content: "\ea0c" !important; 
+}
+.ql-container { font-family: var(--body); font-size: 1rem; background: #fff; color: #000; }
+.ql-editor { min-height: 250px; }
 </style>
 </head>
 <body>
@@ -69,7 +95,7 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
 
 <main><div class="wrap">
   <h1>Kelola Materi Pembelajaran</h1>
-  <p class="intro">Posting materi bab baru untuk siswa. Mendukung format teks, gambar, dan tabel.</p>
+  <p class="intro">Posting materi bab baru untuk siswa. Mendukung format teks, gambar, tabel, dan perataan (justify).</p>
 
   <div class="card">
     <h2>Posting Materi Baru</h2>
@@ -77,12 +103,15 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
       <input type="hidden" id="bEditId">
       <label>Untuk Kelas</label>
       <select id="bKelas"><option>X</option><option>XI</option><option>XII</option></select>
+      
       <label>Judul Bab</label>
       <input id="bJudul" type="text" maxlength="150" required>
+      
       <label>Deskripsi Singkat (Tampil di kartu)</label>
       <input id="bDesk" type="text" maxlength="200">
       
       <label>Isi Materi Lengkap</label>
+      <!-- Tempat Editor Quill -->
       <div id="editorRingkasan" style="height: 250px; background: white; color: black;"></div>
       
       <button class="btn" type="submit" id="bSubmit">Simpan Materi</button>
@@ -101,15 +130,20 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
 <script>
 const KEY_MATERI = 'materi_bank';
 let quill;
+
+// INISIALISASI QUILL DENGAN TOOLBAR LENGKAP
 if (document.getElementById('editorRingkasan')) {
   quill = new Quill('#editorRingkasan', {
     theme: 'snow',
     modules: {
       toolbar: [
         [{ 'header': [1, 2, 3, false] }],
-        ['bold', 'italic', 'underline'],
+        ['bold', 'italic', 'underline', 'strike'],
         [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-        ['image'], ['table'], ['clean']
+        [{ 'align': [] }], // Justify, Center, Right
+        ['table'], // Tabel
+        ['image'], // Gambar
+        ['clean']
       ]
     }
   });
