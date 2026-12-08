@@ -7,13 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<!-- Pastikan style.css sudah berisi warna Kuning, Biru, Putih -->
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
-    <!-- Pastikan nama file logo sesuai dengan yang ada di GitHub Anda -->
     <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor" style="height: 45px; width: auto;">
     <div>
       Economic Challenge
@@ -21,7 +19,12 @@
     </div>
   </a>
   <nav aria-label="Navigasi utama">
-     </nav>
+    <a href="index.html">Beranda</a>
+    <a href="materi.html">Materi</a>
+    <a href="kuis.html">Kuis</a>
+    <a href="ujian.html">Ruang Ujian</a>
+    <a href="media.html">Media</a>
+  </nav>
 </div></header>
 
 <main>
@@ -31,11 +34,10 @@
 </div></div>
 
 <section class="block"><div class="wrap">
-  <p class="empty" id="setupNote" hidden>Konfigurasi Firebase belum aktif.</p>
-
-  <!-- Kotak Status Jika Sudah Login -->
+  
+  <!-- Panel Status Jika Sudah Login -->
   <div class="panel form" id="statusBox" hidden style="border-left: 5px solid var(--teal);">
-    <h3>Status sesi siswa</h3>
+    <h3>Status Sesi Siswa</h3>
     <p id="sessionInfo" style="margin-bottom: 1.5rem; font-weight: 500;"></p>
     <div style="display:flex; gap: 10px;">
       <a class="btn" href="kuis.html">Ke halaman kuis</a>
@@ -43,14 +45,15 @@
     </div>
   </div>
 
-  <!-- Form Login -->
+  <!-- Form Login Utama -->
   <form class="panel form" id="loginForm">
     <h3>Masuk akun siswa</h3>
+    
     <label for="nisn">NISN (10 Digit Angka)</label>
-    <input id="nisn" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="Contoh: 0012345678" autocomplete="username" required>
+    <input id="nisn" type="text" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="Contoh: 0012345678" required autocomplete="username">
     
     <label for="pw">Kata sandi</label>
-    <input id="pw" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+    <input id="pw" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
     
     <p class="msg" id="loginMsg" role="status"></p>
     
@@ -68,22 +71,15 @@
   </div>
 </footer>
 
-<script type="module">
-// Import Firebase
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
 const $ = id => document.getElementById(id);
+const cfg = window.SITE_CONFIG || {};
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCpbKg1f0pwKq_406TSi_3X9YEz80Re2Ow",
-  authDomain: "economic-challange.firebaseapp.com",
-  projectId: "economic-challange",
-  storageBucket: "economic-challange.firebasestorage.app",
-  messagingSenderId: "684751332626",
-  appId: "1:684751332626:web:802fc825b340055901ffcb",
-  measurementId: "G-DWYSQ693FB"
-};
+const sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
+  ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+  : null;
 
 function say(t, err) {
   const e = $('loginMsg');
@@ -92,118 +88,94 @@ function say(t, err) {
   e.style.fontWeight = 'bold';
 }
 
-// Fungsi Hash Password SHA-256
-async function sha256(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-}
-
-// Fungsi Menampilkan Status Login
-function showLoggedIn(nama, nisn) {
-  $('loginForm').hidden = true;
-  $('statusBox').hidden = false;
-  $('sessionInfo').innerHTML = `Anda sudah masuk sebagai <strong>${nama}</strong> (NISN: ${nisn}).`;
-}
-
-function showLoggedOut() {
-  $('statusBox').hidden = true;
-  $('loginForm').hidden = false;
-  $('nisn').value = '';
-  $('pw').value = '';
-}
-
-let db;
-try {
-  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) throw new Error("Konfigurasi Firebase belum lengkap");
-  initializeApp(firebaseConfig);
-  db = getFirestore();
-} catch (e) {
-  $('setupNote').hidden = false;
-  $('submitBtn').disabled = true;
-  say('Gagal memuat sistem database.', true);
-}
-
-if (db) {
-  // 1. Cek apakah ada sesi yang tersimpan di browser
-  const saved = sessionStorage.getItem('siswaSession');
+// --- CEK SESI SAAT HALAMAN DIBUKA ---
+function checkSession() {
+  const saved = sessionStorage.getItem('siswa_session');
   if (saved) {
     try {
-      const s = JSON.parse(saved);
-      showLoggedIn(s.nama, s.nisn);
-    } catch (_) {}
+      const siswa = JSON.parse(saved);
+      $('loginForm').hidden = true;
+      $('statusBox').hidden = false;
+      $('sessionInfo').innerHTML = `Anda sudah masuk sebagai <strong>${siswa.nama}</strong> (NISN: ${siswa.nisn}).`;
+    } catch(e) {}
+  } else {
+    $('loginForm').hidden = false;
+    $('statusBox').hidden = true;
+  }
+}
+
+checkSession();
+
+// --- LOGIKA TOMBOL MASUK ---
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  
+  if (!sb) {
+    say('Koneksi database gagal. Periksa config.js', true);
+    return;
   }
 
-  // 2. Logika saat tombol "Masuk" ditekan
-  $('loginForm').onsubmit = async (e) => {
-    e.preventDefault();
-    $('submitBtn').disabled = true;
-    say('Memeriksa akun...');
+  const nisn = $('nisn').value.trim();
+  const password = $('pw').value;
 
-    const nisn = $('nisn').value.trim();
-    const pw = $('pw').value;
+  if (!/^\d{10}$/.test(nisn)) {
+    say('NISN harus terdiri dari tepat 10 digit angka.', true);
+    return;
+  }
 
-    // Validasi NISN (harus 10 angka)
-    if (!/^\d{10}$/.test(nisn)) {
-      $('submitBtn').disabled = false;
-      say('NISN harus terdiri dari 10 digit angka.', true);
+  $('submitBtn').disabled = true;
+  say('Memeriksa akun...');
+
+  try {
+    // Cek ke tabel 'siswa' yang baru Anda buat
+    const { data, error } = await sb
+      .from('siswa')
+      .select('nisn, nama, kelas, password')
+      .eq('nisn', nisn)
+      .maybeSingle(); 
+
+    if (error) throw error;
+
+    if (!data) {
+      say('NISN tidak terdaftar.', true);
       return;
     }
 
-    try {
-      // Ambil data siswa dari koleksi 'siswa' berdasarkan NISN
-      const snap = await getDoc(doc(db, 'siswa', nisn));
-      
-      if (!snap.exists()) {
-        $('submitBtn').disabled = false;
-        say('NISN tidak terdaftar. Silakan hubungi guru/admin.', true);
-        return;
-      }
-      
-      const data = snap.data();
-      
-      // Cek apakah akun aktif
-      if (data.aktif === false) {
-        $('submitBtn').disabled = false;
-        say('Akun siswa ini tidak aktif.', true);
-        return;
-      }
-      
-      // Hash password yang diketik siswa dan bandingkan dengan database
-      const hashed = await sha256(pw);
-      if (data.password !== hashed) {
-        $('submitBtn').disabled = false;
-        say('Kata sandi salah. Silakan coba lagi.', true);
-        return;
-      }
-      
-      // JIKA BERHASIL: Simpan sesi di browser
-      sessionStorage.setItem('siswaSession', JSON.stringify({
-        nisn: nisn, 
-        nama: data.nama || 'Siswa', 
-        kelas: data.kelas || '-'
-      }));
-      
-      $('pw').value = '';
-      $('submitBtn').disabled = false;
-      say('Login berhasil! Mengarahkan...', false);
-      
-      // Arahkan ke halaman kuis setelah 0.5 detik
-      setTimeout(() => { window.location.href = 'kuis.html'; }, 500);
-      
-    } catch (err) {
-      $('submitBtn').disabled = false;
-      say('Gagal terhubung ke server: ' + err.message, true);
+    if (data.password !== password) {
+      say('Kata sandi salah.', true);
+      return;
     }
-  };
 
-  // 3. Logika saat tombol "Keluar" ditekan
-  $('logoutBtn').onclick = () => {
-    sessionStorage.removeItem('siswaSession');
-    say('');
-    showLoggedOut();
-    $('nisn').focus();
-  };
-}
+    // Jika berhasil, simpan sesi
+    const siswaData = {
+      nisn: data.nisn,
+      nama: data.nama,
+      kelas: data.kelas
+    };
+    sessionStorage.setItem('siswa_session', JSON.stringify(siswaData));
+
+    say('Login berhasil! Mengalihkan...', false);
+    
+    setTimeout(() => { 
+      window.location.href = 'kuis.html'; 
+    }, 1000);
+
+  } catch (err) {
+    say('Gagal terhubung ke server: ' + err.message, true);
+  } finally {
+    $('submitBtn').disabled = false;
+  }
+};
+
+// --- LOGIKA TOMBOL KELUAR ---
+$('logoutBtn').onclick = () => {
+  sessionStorage.removeItem('siswa_session');
+  $('loginForm').hidden = false;
+  $('statusBox').hidden = true;
+  $('nisn').value = '';
+  $('pw').value = '';
+  say('');
+};
 </script>
 </body>
 </html>
