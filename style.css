@@ -1,5 +1,5 @@
 :root{
-  /* --- PALET WARNA BARU: KUNING CERAH, BIRU, PUTIH --- */
+  /* --- PALET WARNA BARU: KUNING DOMINAN, BIRU, PUTIH --- */
   --bg: #FDE047;           /* KUNING CERAH/STABILO (Latar Belakang Utama) */
   --surface: #FFFFFF;      /* Putih untuk kartu, panel, header, footer */
   --ink: #1E3A8A;          /* Biru Tua untuk teks utama (sangat kontras) */
@@ -22,7 +22,7 @@
   padding-bottom:env(safe-area-inset-bottom,0px);
 }
 
-/* Menyesuaikan Dark Mode (jika pengguna OS-nya mode gelap) */
+/* Menyesuaikan Dark Mode */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg: #172554;         /* Biru sangat gelap */
@@ -62,7 +62,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--bod
 main{flex:1}
 h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--teal);outline-offset:2px} /* Fokus outline biru */
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 header.top{border-bottom:2px solid var(--line); background-color: var(--surface);}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
@@ -74,7 +74,7 @@ nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px s
 .hero{padding:48px 0 56px}
 .hero .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
 .hero h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;letter-spacing:-.02em; color: var(--teal);}
-.hero p.lead{font-size:1.1rem;color:var(--ink);max-width:46ch;margin:18px 0 24px} /* Teks dibuat gelap agar terbaca di kuning */
+.hero p.lead{font-size:1.1rem;color:var(--ink);max-width:46ch;margin:18px 0 24px}
 .btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:12px 22px;border-radius:8px;text-decoration:none;border:0;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal);margin-left:8px}
 .btn.ghost:hover{background:var(--teal);color:var(--teal-ink);}
@@ -93,7 +93,7 @@ svg text{fill:var(--muted);font:500 11px var(--body)}
 .shifts button:hover{border-color:var(--teal); color: var(--teal);}
 .pagehead{padding:44px 0 8px; margin-bottom: 20px;}
 .pagehead h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:800;letter-spacing:-.02em;margin-bottom:10px; color: var(--teal);}
-.pagehead p{color:var(--ink);max-width:60ch;margin:0; font-weight: 500;} /* Teks dibuat gelap agar terbaca */
+.pagehead p{color:var(--ink);max-width:60ch;margin:0; font-weight: 500;}
 .block{padding:32px 0 56px}
 .block.line{border-top:2px solid var(--line)}
 .block h2{font-size:clamp(1.4rem,3vw,1.9rem);margin-bottom:8px; color: var(--teal);}
@@ -169,7 +169,7 @@ footer{border-top:2px solid var(--line);padding:28px 0;color:var(--teal);font-si
 .btn.danger:hover{background:var(--demand);color:var(--surface);}
 .form{max-width:520px}
 .form label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 4px; color:var(--teal);}
-.form input,.form select{width:100%;font:400 1rem var(--body);padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)} /* Input jadi putih */
+.form input,.form select{width:100%;font:400 1rem var(--body);padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
 .form .msg{min-height:1.5em;margin:10px 0 0;font-weight:700}
 .form .msg.err{color:var(--demand)}
 .empty{color:var(--muted);background:var(--soft);border-radius:10px;padding:14px 18px; border-left: 4px solid var(--gold);}
