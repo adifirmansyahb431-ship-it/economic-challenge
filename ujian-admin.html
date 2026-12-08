@@ -2,232 +2,354 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruang Ujian | Economic Challenge MAN 3 Bogor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin Ruang Ujian | Economic Challenge MAN 3 Bogor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- Quill.js CSS -->
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 <style>
 :root{
-  --bg:#F8FAFC; --surface:#FFFFFF; --ink:#0F172A; --muted:#64748B;
-  --line:#E2E8F0; --teal:#0F766E; --teal-ink:#FFFFFF;
+  --bg:#FDE047;--surface:#FFFFFF;--ink:#1E3A8A;--muted:#475569;--line:#EAB308;
+  --teal:#1D4ED8;--teal-ink:#FFFFFF;--gold:#CA8A04;--demand:#DC2626;--soft:#FEF08A;
   --head:"Bricolage Grotesque","Trebuchet MS",sans-serif;
   --body:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
 h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:760px;margin:0 auto;padding:0 20px}
-
-header.top{padding:24px 0}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between}
-.brand{font:800 1.1rem var(--head);}
-nav a{font-weight:500;color:var(--muted);font-size:.95rem}
+a{color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:2px solid var(--line);background-color:var(--surface)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.brand{font:800 1.15rem var(--head);text-decoration:none;color:var(--teal);display:flex;align-items:center;gap:12px}
+.brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
+nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted);padding-bottom:4px}
 nav a:hover{color:var(--teal)}
-
-main{padding:20px 0 60px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:40px;box-shadow:0 4px 20px -2px rgba(0,0,0,0.05)}
-h1{font-size:2.2rem;font-weight:800;color:var(--ink);margin-bottom:12px;line-height:1.2}
-.intro{color:var(--muted);margin-bottom:24px;font-size:1rem}
-
-.tags{display:flex;gap:10px;margin-bottom:30px;flex-wrap:wrap}
-.tag{background:#F1F5F9;color:var(--muted);font-size:.85rem;font-weight:600;padding:6px 14px;border-radius:99px}
-
-label{display:block;font-weight:700;font-size:.9rem;margin:20px 0 8px}
-input, select{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:10px;font:400 1rem var(--body);color:var(--ink);background:var(--surface);outline:none;transition:border-color .2s}
-input:focus, select:focus{border-color:var(--teal)}
-.btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:14px 32px;border-radius:10px;border:0;cursor:pointer;margin-top:32px}
-
-/* Area Ujian */
-#areaUjian{display:none}
-.header-ujian{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--line);padding-bottom:16px;margin-bottom:24px}
-.timer{font-weight:800;color:#DC2626;font-size:1.2rem}
-.q-box{margin-bottom:32px; padding-bottom:24px; border-bottom:1px dashed var(--line);}
-.q-box:last-child{border-bottom:none}
-.q-text{font-weight:700;margin-bottom:16px;font-size:1.1rem; line-height:1.5;}
-.q-text img, .opt-text img { max-width:100%; height:auto; border-radius:6px; margin:10px 0; }
-.q-text table, .opt-text table { width:100%; border-collapse:collapse; margin:10px 0; font-size:0.9rem; }
-.q-text th, .q-text td, .opt-text th, .opt-text td { border:1px solid var(--line); padding:6px; text-align:left; }
-
-.opts{display:grid;gap:10px}
-.opts label{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin:0;font-weight:400;transition:background .2s; background:#fff;}
-.opts label:hover{background:#F8FAFC}
-.opts input[type="radio"]{width:auto; accent-color:var(--teal); margin-top:6px;}
-.opt-text { flex:1; }
-
-@media(max-width:600px){.card{padding:24px}}
+nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px solid var(--gold)}
+main{padding:40px 0 60px}
+h1{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--teal);margin-bottom:8px}
+.intro{color:var(--ink);font-weight:500;margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);margin-bottom:22px}
+.card h2{font-size:1.2rem;color:var(--teal);margin-bottom:10px}
+label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px}
+input, select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 .95rem var(--body)}
+.btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:11px 20px;border-radius:8px;border:0;cursor:pointer;margin-top:12px}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal);margin-left:8px}
+.btn.danger{background:transparent;color:var(--demand);border:1.5px solid var(--demand)}
+.btn.danger:hover{background:var(--demand);color:#fff}
+.btn.small{padding:6px 12px;font-size:.85rem;margin-top:0}
+.tabs{display:flex;gap:10px;margin-bottom:16px;border-bottom:2px solid var(--line);padding-bottom:10px}
+.tab-btn{background:none;border:none;font:700 1rem var(--body);color:var(--muted);cursor:pointer;padding:8px 16px;border-radius:6px}
+.tab-btn.active{background:var(--soft);color:var(--teal)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.note{background:var(--soft);border-left:4px solid var(--gold);padding:12px 16px;border-radius:8px;font-size:.9rem;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-family:var(--head);color:var(--teal)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-style:italic}
+footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-size:.9rem;text-align:center;background-color:var(--surface);font-weight:500}
+/* Quill Custom */
+.ql-container{font-family:var(--body);font-size:1rem;background:#fff;color:#000;border-bottom-left-radius:8px;border-bottom-right-radius:8px}
+.ql-toolbar{border-top-left-radius:8px;border-top-right-radius:8px;background:#f8fafc}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html">Ruang Ujian | MAN 3 Bogor</a>
-  <nav><a href="index.html">Kembali ke materi</a></nav>
+  <a class="brand" href="index.html">
+    <img src="logo_man_transparan.png" alt="Logo" style="height:40px;width:auto">
+    <div>Admin Ujian<small>MAN 3 Bogor</small></div>
+  </a>
+  <nav>
+    <a href="index.html">Beranda</a>
+    <a href="ujian-admin.html" aria-current="page">Kelola Ujian</a>
+    <a href="ujian.html">Halaman Siswa</a>
+  </nav>
 </div></header>
 
 <main><div class="wrap">
-  <!-- FORM AWAL -->
-  <div class="card" id="formAwal">
-    <h1 id="ujJudul">Ulangan Harian Ekonomi</h1>
-    <p class="intro">Isi data diri dan kode ujian dari guru, lalu tekan Mulai.</p>
+  <h1>Kelola Ujian & Bank Soal</h1>
+  <p class="intro">Buat kode ujian, upload soal via Excel/CSV atau ketik manual (mendukung gambar & tabel).</p>
+
+  <div class="card">
+    <h2>1. Buat Ujian Baru</h2>
+    <label>Kode Ujian (contoh: UTS-2026)</label>
+    <input type="text" id="inKode" placeholder="Masukkan kode unik">
+    <label>Judul Ujian</label>
+    <input type="text" id="inJudul" placeholder="Contoh: Ulangan Harian Ekonomi">
+    <label>Durasi (menit)</label>
+    <input type="number" id="inDurasi" value="30" min="1">
     
-    <div class="tags">
-      <span class="tag" id="tagSoal">0 soal</span>
-      <span class="tag" id="tagDurasi">0 menit</span>
-      <span class="tag">Pilihan ganda</span>
+    <div class="tabs" style="margin-top:20px">
+      <button class="tab-btn active" onclick="switchTab('manual')">Input Manual (Editor)</button>
+      <button class="tab-btn" onclick="switchTab('excel')">Upload Excel / CSV</button>
     </div>
 
-    <label>Nama lengkap</label>
-    <input type="text" id="inNama" placeholder="Ketik nama lengkap Anda">
-    
-    <label>Kelas</label>
-    <select id="inKelas">
-      <option value="">Pilih kelas</option>
-      <option value="X">Kelas X</option>
-      <option value="XI">Kelas XI</option>
-      <option value="XII">Kelas XII</option>
-    </select>
-    
-    <label>Kode ujian</label>
-    <input type="text" id="inKode" placeholder="Contoh: UTS-2026">
-    
-    <button class="btn" id="btnMulai">Mulai ujian</button>
-  </div>
-
-  <!-- AREA MENGERJAKAN -->
-  <div class="card" id="areaUjian">
-    <div class="header-ujian">
-      <h2 id="h2Judul">Ujian</h2>
-      <div class="timer">⏱ <span id="waktu">00:00</span></div>
+    <!-- TAB EXCEL -->
+    <div id="tab-excel" class="tab-content">
+      <div class="note">
+        Format Kolom Excel/CSV (baris pertama header): <br>
+        <strong>Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | Jawaban (A/B/C/D)</strong>
+      </div>
+      <input type="file" id="fileExcel" accept=".xlsx, .xls, .csv" style="background:#fff">
+      <p id="statusExcel" style="font-size:0.9rem; margin-top:10px; font-weight:bold; color:var(--teal)"></p>
     </div>
-    <div id="soalContainer"></div>
-    <button class="btn" id="btnSelesai" style="width:100%">Selesai & Kirim Jawaban</button>
+
+    <!-- TAB MANUAL -->
+    <div id="tab-manual" class="tab-content active">
+      <label style="margin-top:16px">Pertanyaan</label>
+      <div id="editorPertanyaan" style="height:150px; background:white; color:black;"></div>
+      
+      <label>Opsi A</label>
+      <div id="editorOpsiA" style="height:80px; background:white; color:black;"></div>
+      
+      <label>Opsi B</label>
+      <div id="editorOpsiB" style="height:80px; background:white; color:black;"></div>
+      
+      <label>Opsi C</label>
+      <div id="editorOpsiC" style="height:80px; background:white; color:black;"></div>
+      
+      <label>Opsi D</label>
+      <div id="editorOpsiD" style="height:80px; background:white; color:black;"></div>
+      
+      <label>Jawaban Benar</label>
+      <select id="inJawaban">
+        <option value="0">A</option>
+        <option value="1">B</option>
+        <option value="2">C</option>
+        <option value="3">D</option>
+      </select>
+      
+      <button class="btn ghost" id="btnTambahSoal" type="button">+ Tambahkan Soal ke Daftar</button>
+    </div>
+
+    <div style="margin-top:24px; border-top:1px solid var(--line); padding-top:20px;">
+      <h3 style="font-size:1.1rem; color:var(--teal); margin-bottom:10px;">Daftar Soal yang Akan Disimpan (<span id="countSoal">0</span>)</h3>
+      <div id="previewSoal" style="max-height:200px; overflow-y:auto; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--line); font-size:0.9rem;">
+        <div class="empty">Belum ada soal.</div>
+      </div>
+      <button class="btn" id="btnSimpanUjian" style="width:100%; margin-top:20px; font-size:1.1rem; padding:15px">Simpan Ujian & Semua Soal</button>
+    </div>
   </div>
 
-  <!-- AREA HASIL -->
-  <div class="card" id="areaHasil" style="display:none; text-align:center;">
-    <h2 style="color:var(--teal); font-size:2rem; margin-bottom:10px;">Ujian Selesai</h2>
-    <p class="intro">Terima kasih telah mengerjakan.</p>
-    <div style="font-size:3rem; font-weight:800; color:var(--ink); margin:20px 0;" id="hasilSkor">0</div>
-    <p style="color:var(--muted)">Nilai telah direkam oleh sistem.</p>
-    <a href="index.html" class="btn">Kembali ke Beranda</a>
+  <div class="card">
+    <h2>2. Daftar Ujian Aktif</h2>
+    <div id="listUjian"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Hasil Ujian Siswa</h2>
+    <div id="listHasil"></div>
+    <button class="btn danger small" id="btnHapusHasil" style="margin-top:16px">Hapus Semua Riwayat Nilai</button>
   </div>
 </div></main>
 
+<footer><div class="wrap">&copy; 2026 <strong>Adi Firmansyah</strong>.</div></footer>
+
+<!-- Library Quill & SheetJS -->
+<script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+
 <script>
-let ujianAktif = null;
-let waktuSisa = 0;
-let timerInterval = null;
-let dataSiswa = {};
+const KEY_UJIAN = 'ujian_bank';
+const KEY_HASIL = 'ujian_hasil';
+let draftSoal = []; // Menyimpan soal sebelum disave
 
-document.getElementById('inKode').addEventListener('blur', cekKodeUjian);
+// --- INISIALISASI QUILL EDITOR ---
+const toolbarOptions = [
+  ['bold', 'italic', 'underline'],
+  [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+  ['image'], 
+  ['table'], // Fitur Tabel
+  ['clean']
+];
+const qPertanyaan = new Quill('#editorPertanyaan', { theme: 'snow', modules: { toolbar: toolbarOptions } });
+const qOpsiA = new Quill('#editorOpsiA', { theme: 'snow', modules: { toolbar: [['image']] } });
+const qOpsiB = new Quill('#editorOpsiB', { theme: 'snow', modules: { toolbar: [['image']] } });
+const qOpsiC = new Quill('#editorOpsiC', { theme: 'snow', modules: { toolbar: [['image']] } });
+const qOpsiD = new Quill('#editorOpsiD', { theme: 'snow', modules: { toolbar: [['image']] } });
 
-function cekKodeUjian() {
-  const kode = document.getElementById('inKode').value.trim().toUpperCase();
-  if(!kode) return;
-  
-  const bank = JSON.parse(localStorage.getItem('ujian_bank')) || {};
-  if(bank[kode]) {
-    ujianAktif = bank[kode];
-    ujianAktif.kode = kode;
-    document.getElementById('ujJudul').textContent = ujianAktif.judul;
-    document.getElementById('tagSoal').textContent = ujianAktif.soal.length + ' soal';
-    document.getElementById('tagDurasi').textContent = ujianAktif.durasi + ' menit';
-  }
+// --- LOGIKA TAB ---
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
+  document.getElementById(`tab-${tabId}`).classList.add('active');
 }
 
-document.getElementById('btnMulai').onclick = () => {
-  const nama = document.getElementById('inNama').value.trim();
-  const kelas = document.getElementById('inKelas').value;
-  const kode = document.getElementById('inKode').value.trim().toUpperCase();
+// --- TAMBAH SOAL MANUAL ---
+document.getElementById('btnTambahSoal').onclick = () => {
+  const q = qPertanyaan.root.innerHTML;
+  const a = qOpsiA.root.innerHTML;
+  const b = qOpsiB.root.innerHTML;
+  const c = qOpsiC.root.innerHTML;
+  const d = qOpsiD.root.innerHTML;
+  const ans = parseInt(document.getElementById('inJawaban').value);
 
-  if(!nama || !kelas || !kode) return alert('Lengkapi Nama, Kelas, dan Kode Ujian!');
+  if(q === '<p><br></p>' || a === '<p><br></p>' || b === '<p><br></p>') {
+    return alert('Pertanyaan dan minimal Opsi A & B harus diisi!');
+  }
+
+  draftSoal.push({ q: q, o: [a, b, c, d], a: ans });
   
-  const bank = JSON.parse(localStorage.getItem('ujian_bank')) || {};
-  if(!bank[kode]) return alert('Kode ujian tidak ditemukan atau tidak valid!');
+  // Reset Editor
+  qPertanyaan.root.innerHTML = '';
+  qOpsiA.root.innerHTML = '';
+  qOpsiB.root.innerHTML = '';
+  qOpsiC.root.innerHTML = '';
+  qOpsiD.root.innerHTML = '';
   
-  dataSiswa = { nama, kelas, kode };
-  ujianAktif = bank[kode];
-  ujianAktif.kode = kode;
-  
-  mulaiUjian();
+  renderPreview();
 };
 
-function mulaiUjian() {
-  document.getElementById('formAwal').style.display = 'none';
-  document.getElementById('areaUjian').style.display = 'block';
-  document.getElementById('h2Judul').textContent = ujianAktif.judul;
+// --- UPLOAD EXCEL ---
+document.getElementById('fileExcel').onchange = (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
   
-  // Render Soal (HTML support)
-  const container = document.getElementById('soalContainer');
-  container.innerHTML = ujianAktif.soal.map((s, i) => `
-    <div class="q-box">
-      <div class="q-text">${i+1}. ${s.q}</div>
-      <div class="opts">
-        ${s.o.map((opt, j) => `
-          <label>
-            <input type="radio" name="q_${i}" value="${j}">
-            <div class="opt-text"><strong>${String.fromCharCode(65+j)}.</strong> ${opt}</div>
-          </label>
-        `).join('')}
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    const data = new Uint8Array(evt.target.result);
+    const workbook = XLSX.read(data, { type: 'array' });
+    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+    const json = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+    
+    let count = 0;
+    // Mulai dari baris 1 (index 1), asumsi baris 0 adalah header
+    for(let i = 1; i < json.length; i++) {
+      const row = json[i];
+      if(!row || row.length < 6) continue;
+      
+      const q = row[0] || '';
+      const o = [row[1] || '', row[2] || '', row[3] || '', row[4] || ''];
+      const ansStr = String(row[5]).toUpperCase().trim();
+      let ans = 0;
+      if(ansStr === 'B') ans = 1;
+      if(ansStr === 'C') ans = 2;
+      if(ansStr === 'D') ans = 3;
+      
+      draftSoal.push({ q: `<p>${q}</p>`, o: o.map(x => `<p>${x}</p>`), a: ans });
+      count++;
+    }
+    
+    document.getElementById('statusExcel').textContent = `Berhasil membaca ${count} soal dari file.`;
+    renderPreview();
+  };
+  reader.readAsArrayBuffer(file);
+};
+
+// --- RENDER PREVIEW SOAL ---
+function renderPreview() {
+  document.getElementById('countSoal').textContent = draftSoal.length;
+  const box = document.getElementById('previewSoal');
+  
+  if(draftSoal.length === 0) {
+    box.innerHTML = '<div class="empty">Belum ada soal.</div>';
+    return;
+  }
+  
+  box.innerHTML = draftSoal.map((s, i) => `
+    <div style="border-bottom:1px dashed var(--line); padding:8px 0;">
+      <strong>Soal ${i+1}</strong>: ${s.q}
+      <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
+        A. ${s.o[0]} | B. ${s.o[1]} | C. ${s.o[2]} | D. ${s.o[3]} <br>
+        <strong style="color:var(--teal)">Kunci: ${String.fromCharCode(65+s.a)}</strong>
       </div>
     </div>
   `).join('');
-
-  // Mulai Timer
-  waktuSisa = ujianAktif.durasi * 60; 
-  updateTimerDisplay();
-  timerInterval = setInterval(() => {
-    waktuSisa--;
-    updateTimerDisplay();
-    if(waktuSisa <= 0) {
-      clearInterval(timerInterval);
-      alert('Waktu habis! Jawaban Anda otomatis dikumpulkan.');
-      kumpulkanJawaban();
-    }
-  }, 1000);
 }
 
-function updateTimerDisplay() {
-  const m = Math.floor(waktuSisa / 60).toString().padStart(2, '0');
-  const s = (waktuSisa % 60).toString().padStart(2, '0');
-  document.getElementById('waktu').textContent = `${m}:${s}`;
+// --- SIMPAN UJIAN ---
+document.getElementById('btnSimpanUjian').onclick = () => {
+  const kode = document.getElementById('inKode').value.trim().toUpperCase();
+  const judul = document.getElementById('inJudul').value.trim();
+  const durasi = parseInt(document.getElementById('inDurasi').value) || 30;
+
+  if (!kode || !judul) return alert('Isi Kode dan Judul Ujian!');
+  if (draftSoal.length === 0) return alert('Belum ada soal yang dimasukkan!');
+
+  let bank = JSON.parse(localStorage.getItem(KEY_UJIAN)) || {};
+  if (bank[kode] && !confirm(`Kode ujian ${kode} sudah ada. Timpa?`)) return;
+  
+  bank[kode] = { judul, durasi, soal: draftSoal, dibuat: new Date().toISOString() };
+  localStorage.setItem(KEY_UJIAN, JSON.stringify(bank));
+  
+  alert('Ujian berhasil disimpan!');
+  
+  // Reset Form
+  document.getElementById('inKode').value = '';
+  document.getElementById('inJudul').value = '';
+  draftSoal = [];
+  renderPreview();
+  renderUjian();
+};
+
+// --- RENDER DAFTAR UJIAN ---
+function renderUjian() {
+  const bank = JSON.parse(localStorage.getItem(KEY_UJIAN)) || {};
+  const box = document.getElementById('listUjian');
+  const keys = Object.keys(bank);
+  
+  if (keys.length === 0) {
+    box.innerHTML = '<div class="empty">Belum ada ujian yang dibuat.</div>';
+    return;
+  }
+  
+  box.innerHTML = `<table><thead><tr><th>Kode</th><th>Judul</th><th>Durasi</th><th>Jml Soal</th><th>Aksi</th></tr></thead><tbody>
+    ${keys.map(k => `
+      <tr>
+        <td><strong>${k}</strong></td>
+        <td>${bank[k].judul}</td>
+        <td>${bank[k].durasi} mnt</td>
+        <td>${bank[k].soal.length}</td>
+        <td><button class="btn danger small" onclick="hapusUjian('${k}')">Hapus</button></td>
+      </tr>
+    `).join('')}
+  </tbody></table>`;
 }
 
-document.getElementById('btnSelesai').onclick = () => {
-  if(confirm('Apakah Anda yakin ingin menyelesaikan ujian?')) {
-    kumpulkanJawaban();
+window.hapusUjian = (kode) => {
+  if (!confirm('Hapus ujian ' + kode + '?')) return;
+  let bank = JSON.parse(localStorage.getItem(KEY_UJIAN)) || {};
+  delete bank[kode];
+  localStorage.setItem(KEY_UJIAN, JSON.stringify(bank));
+  renderUjian();
+};
+
+// --- RENDER HASIL UJIAN ---
+function renderHasil() {
+  const hasil = JSON.parse(localStorage.getItem(KEY_HASIL)) || [];
+  const box = document.getElementById('listHasil');
+  
+  if (hasil.length === 0) {
+    box.innerHTML = '<div class="empty">Belum ada siswa yang mengerjakan ujian.</div>';
+    return;
+  }
+  
+  box.innerHTML = `<table><thead><tr><th>Waktu</th><th>Nama</th><th>Kelas</th><th>Kode</th><th>Skor</th></tr></thead><tbody>
+    ${hasil.map(h => `
+      <tr>
+        <td>${new Date(h.waktu).toLocaleString('id-ID')}</td>
+        <td><strong>${h.nama}</strong></td>
+        <td>${h.kelas}</td>
+        <td>${h.kode}</td>
+        <td><strong>${h.skor}</strong> / ${h.total}</td>
+      </tr>
+    `).join('')}
+  </tbody></table>`;
+}
+
+document.getElementById('btnHapusHasil').onclick = () => {
+  if(confirm('Hapus semua riwayat nilai siswa?')) {
+    localStorage.removeItem(KEY_HASIL);
+    renderHasil();
   }
 };
 
-function kumpulkanJawaban() {
-  clearInterval(timerInterval);
-  
-  let benar = 0;
-  ujianAktif.soal.forEach((s, i) => {
-    const checked = document.querySelector(`input[name="q_${i}"]:checked`);
-    if(checked && parseInt(checked.value) === s.a) {
-      benar++;
-    }
-  });
-
-  const skorAkhir = Math.round((benar / ujianAktif.soal.length) * 100);
-
-  const hasil = JSON.parse(localStorage.getItem('ujian_hasil')) || [];
-  hasil.push({
-    waktu: new Date().toISOString(),
-    nama: dataSiswa.nama,
-    kelas: dataSiswa.kelas,
-    kode: dataSiswa.kode,
-    skor: benar, // Menampilkan jumlah benar
-    total: ujianAktif.soal.length
-  });
-  localStorage.setItem('ujian_hasil', JSON.stringify(hasil));
-
-  document.getElementById('areaUjian').style.display = 'none';
-  document.getElementById('areaHasil').style.display = 'block';
-  document.getElementById('hasilSkor').textContent = skorAkhir;
-}
+// Initial render
+renderUjian();
+renderHasil();
 </script>
 </body>
 </html>
