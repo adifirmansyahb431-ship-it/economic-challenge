@@ -10,6 +10,17 @@
 <link rel="stylesheet" href="style.css">
 <!-- Quill.js CSS -->
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+
+<!-- TAMBAHAN CSS UNTUK MEMUNCULKAN IKON JUSTIFY QUILL -->
+<style>
+  /* Memastikan ikon align justify muncul */
+  .ql-snow .ql-picker.ql-align .ql-picker-item[data-value="justify"]::before,
+  .ql-snow .ql-picker.ql-align .ql-picker-label[data-value="justify"]::before,
+  .ql-snow .ql-toolbar button.ql-align[value="justify"]::before {
+      content: "\ea0c" !important; /* Kode unicode ikon justify dari set ikon Quill */
+  }
+</style>
+
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -173,7 +184,7 @@ if (document.getElementById('editorRingkasan')) {
         [{ 'header': [1, 2, 3, false] }],
         ['bold', 'italic', 'underline', 'strike'],
         [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-        // KONFIGURASI ALIGN DIPERBAIKI DI SINI
+        // Perbaikan Array Align dengan nilai eksplisit
         [{ 'align': ['', 'center', 'right', 'justify'] }], 
         ['table'], 
         ['image'], 
