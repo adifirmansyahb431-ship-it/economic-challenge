@@ -6,7 +6,6 @@
 <title>Admin Ruang Ujian | Economic Challenge MAN 3 Bogor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<!-- Quill.js CSS -->
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
 <style>
 :root{
@@ -50,7 +49,6 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-
 th{background:var(--soft);font-family:var(--head);color:var(--teal)}
 .empty{text-align:center;color:var(--muted);padding:30px 10px;font-style:italic}
 footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-size:.9rem;text-align:center;background-color:var(--surface);font-weight:500}
-/* Quill Custom */
 .ql-container{font-family:var(--body);font-size:1rem;background:#fff;color:#000;border-bottom-left-radius:8px;border-bottom-right-radius:8px}
 .ql-toolbar{border-top-left-radius:8px;border-top-right-radius:8px;background:#f8fafc}
 </style>
@@ -90,7 +88,7 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
     <div id="tab-excel" class="tab-content">
       <div class="note">
         Format Kolom Excel/CSV (baris pertama header): <br>
-        <strong>Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | Jawaban (A/B/C/D)</strong>
+        <strong>Pertanyaan | Opsi A | Opsi B | Opsi C | Opsi D | Opsi E | Jawaban (A/B/C/D/E)</strong>
       </div>
       <input type="file" id="fileExcel" accept=".xlsx, .xls, .csv" style="background:#fff">
       <p id="statusExcel" style="font-size:0.9rem; margin-top:10px; font-weight:bold; color:var(--teal)"></p>
@@ -112,6 +110,9 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
       
       <label>Opsi D</label>
       <div id="editorOpsiD" style="height:80px; background:white; color:black;"></div>
+
+      <label>Opsi E</label>
+      <div id="editorOpsiE" style="height:80px; background:white; color:black;"></div>
       
       <label>Jawaban Benar</label>
       <select id="inJawaban">
@@ -119,6 +120,7 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
         <option value="1">B</option>
         <option value="2">C</option>
         <option value="3">D</option>
+        <option value="4">E</option>
       </select>
       
       <button class="btn ghost" id="btnTambahSoal" type="button">+ Tambahkan Soal ke Daftar</button>
@@ -147,21 +149,19 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
 
 <footer><div class="wrap">&copy; 2026 <strong>Adi Firmansyah</strong>.</div></footer>
 
-<!-- Library Quill & SheetJS -->
 <script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 
 <script>
 const KEY_UJIAN = 'ujian_bank';
 const KEY_HASIL = 'ujian_hasil';
-let draftSoal = []; // Menyimpan soal sebelum disave
+let draftSoal = []; 
 
-// --- INISIALISASI QUILL EDITOR ---
 const toolbarOptions = [
   ['bold', 'italic', 'underline'],
   [{ 'list': 'ordered'}, { 'list': 'bullet' }],
   ['image'], 
-  ['table'], // Fitur Tabel
+  ['table'],
   ['clean']
 ];
 const qPertanyaan = new Quill('#editorPertanyaan', { theme: 'snow', modules: { toolbar: toolbarOptions } });
@@ -169,8 +169,8 @@ const qOpsiA = new Quill('#editorOpsiA', { theme: 'snow', modules: { toolbar: [[
 const qOpsiB = new Quill('#editorOpsiB', { theme: 'snow', modules: { toolbar: [['image']] } });
 const qOpsiC = new Quill('#editorOpsiC', { theme: 'snow', modules: { toolbar: [['image']] } });
 const qOpsiD = new Quill('#editorOpsiD', { theme: 'snow', modules: { toolbar: [['image']] } });
+const qOpsiE = new Quill('#editorOpsiE', { theme: 'snow', modules: { toolbar: [['image']] } });
 
-// --- LOGIKA TAB ---
 function switchTab(tabId) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -178,32 +178,31 @@ function switchTab(tabId) {
   document.getElementById(`tab-${tabId}`).classList.add('active');
 }
 
-// --- TAMBAH SOAL MANUAL ---
 document.getElementById('btnTambahSoal').onclick = () => {
   const q = qPertanyaan.root.innerHTML;
   const a = qOpsiA.root.innerHTML;
   const b = qOpsiB.root.innerHTML;
   const c = qOpsiC.root.innerHTML;
   const d = qOpsiD.root.innerHTML;
+  const e = qOpsiE.root.innerHTML;
   const ans = parseInt(document.getElementById('inJawaban').value);
 
   if(q === '<p><br></p>' || a === '<p><br></p>' || b === '<p><br></p>') {
     return alert('Pertanyaan dan minimal Opsi A & B harus diisi!');
   }
 
-  draftSoal.push({ q: q, o: [a, b, c, d], a: ans });
+  draftSoal.push({ q: q, o: [a, b, c, d, e], a: ans });
   
-  // Reset Editor
   qPertanyaan.root.innerHTML = '';
   qOpsiA.root.innerHTML = '';
   qOpsiB.root.innerHTML = '';
   qOpsiC.root.innerHTML = '';
   qOpsiD.root.innerHTML = '';
+  qOpsiE.root.innerHTML = '';
   
   renderPreview();
 };
 
-// --- UPLOAD EXCEL ---
 document.getElementById('fileExcel').onchange = (e) => {
   const file = e.target.files[0];
   if(!file) return;
@@ -216,18 +215,19 @@ document.getElementById('fileExcel').onchange = (e) => {
     const json = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
     
     let count = 0;
-    // Mulai dari baris 1 (index 1), asumsi baris 0 adalah header
     for(let i = 1; i < json.length; i++) {
       const row = json[i];
-      if(!row || row.length < 6) continue;
+      if(!row || row.length < 7) continue; // Wajib 7 kolom (Pertanyaan, A, B, C, D, E, Jawaban)
       
       const q = row[0] || '';
-      const o = [row[1] || '', row[2] || '', row[3] || '', row[4] || ''];
-      const ansStr = String(row[5]).toUpperCase().trim();
+      const o = [row[1] || '', row[2] || '', row[3] || '', row[4] || '', row[5] || ''];
+      const ansStr = String(row[6]).toUpperCase().trim();
+      
       let ans = 0;
       if(ansStr === 'B') ans = 1;
       if(ansStr === 'C') ans = 2;
       if(ansStr === 'D') ans = 3;
+      if(ansStr === 'E') ans = 4;
       
       draftSoal.push({ q: `<p>${q}</p>`, o: o.map(x => `<p>${x}</p>`), a: ans });
       count++;
@@ -239,7 +239,6 @@ document.getElementById('fileExcel').onchange = (e) => {
   reader.readAsArrayBuffer(file);
 };
 
-// --- RENDER PREVIEW SOAL ---
 function renderPreview() {
   document.getElementById('countSoal').textContent = draftSoal.length;
   const box = document.getElementById('previewSoal');
@@ -253,14 +252,13 @@ function renderPreview() {
     <div style="border-bottom:1px dashed var(--line); padding:8px 0;">
       <strong>Soal ${i+1}</strong>: ${s.q}
       <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
-        A. ${s.o[0]} | B. ${s.o[1]} | C. ${s.o[2]} | D. ${s.o[3]} <br>
+        A. ${s.o[0]} | B. ${s.o[1]} | C. ${s.o[2]} | D. ${s.o[3]} | E. ${s.o[4]} <br>
         <strong style="color:var(--teal)">Kunci: ${String.fromCharCode(65+s.a)}</strong>
       </div>
     </div>
   `).join('');
 }
 
-// --- SIMPAN UJIAN ---
 document.getElementById('btnSimpanUjian').onclick = () => {
   const kode = document.getElementById('inKode').value.trim().toUpperCase();
   const judul = document.getElementById('inJudul').value.trim();
@@ -277,7 +275,6 @@ document.getElementById('btnSimpanUjian').onclick = () => {
   
   alert('Ujian berhasil disimpan!');
   
-  // Reset Form
   document.getElementById('inKode').value = '';
   document.getElementById('inJudul').value = '';
   draftSoal = [];
@@ -285,7 +282,6 @@ document.getElementById('btnSimpanUjian').onclick = () => {
   renderUjian();
 };
 
-// --- RENDER DAFTAR UJIAN ---
 function renderUjian() {
   const bank = JSON.parse(localStorage.getItem(KEY_UJIAN)) || {};
   const box = document.getElementById('listUjian');
@@ -317,7 +313,6 @@ window.hapusUjian = (kode) => {
   renderUjian();
 };
 
-// --- RENDER HASIL UJIAN ---
 function renderHasil() {
   const hasil = JSON.parse(localStorage.getItem(KEY_HASIL)) || [];
   const box = document.getElementById('listHasil');
@@ -347,7 +342,6 @@ document.getElementById('btnHapusHasil').onclick = () => {
   }
 };
 
-// Initial render
 renderUjian();
 renderHasil();
 </script>
