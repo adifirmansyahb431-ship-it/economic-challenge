@@ -5,183 +5,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kelola Materi (Admin) | Economic Challenge MAN 3 Bogor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<!-- Pastikan style.css sudah berisi warna Kuning, Biru, Putih -->
-<link rel="stylesheet" href="style.css?v=3">
-<!-- Quill.js CSS -->
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
-
-<!-- TAMBAHAN CSS UNTUK MEMUNCULKAN IKON JUSTIFY QUILL -->
 <style>
-  .ql-snow .ql-picker.ql-align .ql-picker-item[data-value="justify"]::before,
-  .ql-snow .ql-picker.ql-align .ql-picker-label[data-value="justify"]::before,
-  .ql-snow .ql-toolbar button.ql-align[value="justify"]::before {
-      content: "\ea0c" !important; 
-  }
+:root{
+  --bg:#FDE047;--surface:#FFFFFF;--ink:#1E3A8A;--muted:#475569;--line:#EAB308;
+  --teal:#1D4ED8;--teal-ink:#FFFFFF;--gold:#CA8A04;--demand:#DC2626;--soft:#FEF08A;
+  --head:"Bricolage Grotesque",sans-serif; --body:"Plus Jakarta Sans",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+
+/* KOP HEADER */
+header.top{border-bottom:2px solid var(--line); background-color: var(--surface);}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px; max-width: 1080px;}
+.brand{font:800 1.15rem var(--head);text-decoration:none; color: var(--teal); display: flex; align-items: center; gap: 12px;}
+.brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
+nav{display:flex; align-items:center; flex-wrap:wrap;}
+nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted); padding-bottom: 4px;}
+nav a:hover{color:var(--teal)}
+nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px solid var(--gold)}
+
+main{padding:40px 0 60px}
+h1{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--teal);margin-bottom:8px}
+.intro{color:var(--ink);font-weight:500;margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);margin-bottom:22px}
+.card h2{font-size:1.2rem;color:var(--teal);margin-bottom:10px}
+label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px}
+input, select, textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 .95rem var(--body)}
+input:focus, select:focus, textarea:focus{outline:none; border-color:var(--teal); background:#fff;}
+.btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:11px 20px;border-radius:8px;border:0;cursor:pointer;margin-top:12px; transition:0.2s;}
+.btn:hover{background:#1E3A8A;}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal);}
+.btn.danger{background:transparent;color:var(--demand);border:1.5px solid var(--demand)}
+.btn.danger:hover{background:var(--demand);color:#fff}
+.btn.small{padding:6px 12px;font-size:.85rem;margin-top:0}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);color:var(--teal)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-style:italic}
+footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-size:.9rem;text-align:center;background-color:var(--surface);font-weight:500}
+.ql-container{font-family:var(--body);font-size:1rem;background:#fff;color:#000;}
 </style>
 </head>
 <body>
+
 <header class="top"><div class="wrap">
-  <!-- LOGO DAN TEKS SEJAJAR -->
-  <a class="brand" href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+  <a class="brand" href="index-admin.html">
     <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor" style="height: 45px; width: auto;">
-    <div>
-      Economic Challenge
-      <small>MAN 3 Bogor</small>
-    </div>
+    <div>Admin Panel<small>MAN 3 Bogor</small></div>
   </a>
-  
-  <nav aria-label="Navigasi utama">
-    <a href="index.html">Beranda</a>
-    <a href="materi.html">Materi Siswa</a>
+  <nav>
+    <a href="index-admin.html">Dasbor</a>
     <a href="materi-admin.html" aria-current="page">Kelola Materi</a>
-    <a href="kuis.html">Kuis</a>
-    <a href="ujian.html">Ruang Ujian</a>
-    <a href="media.html">Media</a>
+    <a href="admin.html">Bank Soal</a>
+    <a href="ujian-admin.html">Kelola Ujian</a>
+    <a href="media-admin.html">Kelola Media</a>
   </nav>
 </div></header>
 
-<main>
-<div class="pagehead"><div class="wrap">
-  <h1>Kelola materi pembelajaran (Admin)</h1>
-  <p>Posting bab materi baru, unggah dokumen pembelajaran, dan tambahkan video pembelajaran per kelas untuk siswa MAN 3 Bogor.</p>
-</div></div>
+<main><div class="wrap">
+  <h1>Kelola Materi Pembelajaran</h1>
+  <p class="intro">Posting materi bab baru untuk siswa. Mendukung format teks, gambar, dan tabel.</p>
 
-<section class="block"><div class="wrap">
-  <div class="panel" id="guardBox">
-    <h3>Akses khusus admin</h3>
-    <p id="guardMsg">Memeriksa status sesi login admin…</p>
-    <a class="btn small" id="goLoginBtn" href="login.html" hidden>Buka halaman login</a>
-    <a class="btn ghost small" href="materi.html">Lihat materi siswa</a>
-  </div>
-
-  <div id="adminPanel" hidden>
-    <div class="adminbar">
-      <button class="btn small" type="button" id="openBabBtn">+ Posting materi</button>
-      <button class="btn small" type="button" id="openDocBtn">+ Unggah dokumen</button>
-      <button class="btn small" type="button" id="openVidBtn">+ Posting video</button>
-      <a class="btn ghost small" href="materi.html">Pratinjau siswa</a>
-      <button class="btn ghost small" type="button" id="logoutBtn">Keluar</button>
-    </div>
-
-    <!-- Form Posting/Edit Materi Bab -->
-    <form class="panel form" id="babForm" hidden>
-      <h3 id="babFormTitle">Posting materi bab</h3>
-      <input type="hidden" id="bEditId"> <!-- Hidden input untuk ID edit -->
-      <label for="bKelas">Untuk kelas</label>
+  <div class="card">
+    <h2>Posting Materi Baru</h2>
+    <form id="babForm">
+      <input type="hidden" id="bEditId">
+      <label>Untuk Kelas</label>
       <select id="bKelas"><option>X</option><option>XI</option><option>XII</option></select>
-      <label for="bJudul">Judul bab</label>
+      <label>Judul Bab</label>
       <input id="bJudul" type="text" maxlength="150" required>
-      <label for="bDesk">Deskripsi singkat (tampil di kartu, opsional)</label>
+      <label>Deskripsi Singkat (Tampil di kartu)</label>
       <input id="bDesk" type="text" maxlength="200">
-      <label for="bTujuan">Tujuan pembelajaran (satu tujuan per baris, opsional)</label>
-      <textarea id="bTujuan" rows="3"></textarea>
       
-      <!-- Quill Editor -->
-      <label>Isi materi / ringkasan</label>
-      <div id="editorRingkasan" style="height: 250px; background: white; color: black; border-radius: 4px; margin-bottom: 1rem;"></div>
+      <label>Isi Materi Lengkap</label>
+      <div id="editorRingkasan" style="height: 250px; background: white; color: black;"></div>
       
-      <label for="bIstilah">Istilah kunci (pisahkan dengan koma, opsional)</label>
-      <input id="bIstilah" type="text" maxlength="300">
-      <p class="msg" id="bMsg" role="status"></p>
-      <button class="btn" type="submit" id="bSubmit">Simpan materi</button>
-      <button class="btn ghost" type="button" data-tutup>Tutup</button>
+      <button class="btn" type="submit" id="bSubmit">Simpan Materi</button>
     </form>
-
-    <!-- Form Unggah/Edit Dokumen -->
-    <form class="panel form" id="uploadForm" hidden>
-      <h3 id="docFormTitle">Unggah dokumen pembelajaran</h3>
-      <input type="hidden" id="dEditId">
-      <label for="judul">Judul dokumen</label>
-      <input id="judul" type="text" maxlength="150" required>
-      <label for="kls">Untuk kelas</label>
-      <select id="kls"><option>X</option><option>XI</option><option>XII</option><option>Semua</option></select>
-      <div id="docFileBox">
-        <label for="berkas">Berkas (PDF, Word, PowerPoint, Excel; maks 10 MB)</label>
-        <input id="berkas" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx">
-        <small id="docFileNote" style="display:none; color:#666; margin-bottom:1rem; block;">Biarkan kosong jika tidak ingin mengganti file.</small>
-      </div>
-      <p class="msg" id="upMsg" role="status"></p>
-      <button class="btn" type="submit" id="upSubmit">Unggah dokumen</button>
-      <button class="btn ghost" type="button" data-tutup>Tutup</button>
-    </form>
-
-    <!-- Form Posting/Edit Video -->
-    <form class="panel form" id="videoForm" hidden>
-      <h3 id="vidFormTitle">Posting video pembelajaran</h3>
-      <input type="hidden" id="vEditId">
-      <label for="vJudul">Judul video</label>
-      <input id="vJudul" type="text" maxlength="150" required>
-      <label for="vKelas">Untuk kelas</label>
-      <select id="vKelas"><option>X</option><option>XI</option><option>XII</option><option>Semua</option></select>
-      <label for="vSumber">Sumber video</label>
-      <select id="vSumber">
-        <option value="url">Tautan YouTube / Video URL</option>
-        <option value="file">Unggah berkas video (MP4 / WebM, maks 50 MB)</option>
-      </select>
-      <div id="vUrlBox">
-        <label for="vUrl">URL Video (YouTube atau tautan langsung .mp4)</label>
-        <input id="vUrl" type="url" placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/...">
-      </div>
-      <div id="vFileBox" hidden>
-        <label for="vBerkas">Berkas video (MP4, WebM; maks 50 MB)</label>
-        <input id="vBerkas" type="file" accept="video/mp4,video/webm,.mp4,.webm">
-        <small id="vFileNote" style="display:none; color:#666; margin-bottom:1rem; block;">Biarkan kosong jika tidak ingin mengganti file video.</small>
-      </div>
-      <label for="vDesk">Catatan / ringkasan singkat video (opsional)</label>
-      <textarea id="vDesk" rows="3" maxlength="1000"></textarea>
-      <p class="msg" id="vMsg" role="status"></p>
-      <button class="btn" type="submit" id="vSubmit">Simpan video</button>
-      <button class="btn ghost" type="button" data-tutup>Tutup</button>
-    </form>
-
-    <div class="tabs" role="tablist" aria-label="Filter kelas">
-      <button role="tab" aria-selected="true" data-kelas="X">Kelas X</button>
-      <button role="tab" aria-selected="false" data-kelas="XI">Kelas XI</button>
-      <button role="tab" aria-selected="false" data-kelas="XII">Kelas XII</button>
-    </div>
-
-    <h3>Materi tambahan guru (<span id="lblKelas1">Kelas X</span>)</h3>
-    <div class="grid" id="adminBabs"></div>
-
-    <h3 style="margin-top:2rem">Dokumen terunggah (<span id="lblKelas2">Kelas X</span>)</h3>
-    <div class="docs" id="adminDocs"></div>
-
-    <h3 style="margin-top:2rem">Video pembelajaran (<span id="lblKelas3">Kelas X</span>)</h3>
-    <div class="docs" id="adminVids"></div>
   </div>
-</div></section>
-</main>
 
-<footer>
-  <div class="wrap">
-    &copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.
+  <div class="card">
+    <h2>Daftar Materi Tersimpan</h2>
+    <div id="listMateri"></div>
   </div>
-</footer>
+</div></main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<!-- Quill.js Library -->
+<footer><div class="wrap">&copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.</div></footer>
+
 <script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
-<script src="config.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-const cfg = window.SITE_CONFIG || {};
-
-const SUPABASE_URL = cfg.SUPABASE_URL;
-const SUPABASE_ANON_KEY = cfg.SUPABASE_ANON_KEY;
-const BUCKET = "materi";
-
-const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-  : null;
-
-let kelas = 'X';
-let docs = [];
-let babs = [];
-let vids = [];
-
-// Inisialisasi Quill Editor
+const KEY_MATERI = 'materi_bank';
 let quill;
 if (document.getElementById('editorRingkasan')) {
   quill = new Quill('#editorRingkasan', {
@@ -189,477 +107,104 @@ if (document.getElementById('editorRingkasan')) {
     modules: {
       toolbar: [
         [{ 'header': [1, 2, 3, false] }],
-        ['bold', 'italic', 'underline', 'strike'],
+        ['bold', 'italic', 'underline'],
         [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-        // Perbaikan Array Align dengan nilai eksplisit
-        [{ 'align': ['', 'center', 'right', 'justify'] }], 
-        ['table'], 
-        ['image'], 
-        ['clean']
+        ['image'], ['table'], ['clean']
       ]
     }
   });
 }
 
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-}[c]));
-const fmt = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round((b || 0) / 1024)) + ' KB';
-const tgl = s => s ? new Date(s).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
-const pubUrl = p => sb.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
-const safeName = name => name.replace(/[^\w.\-]+/g, '_');
+document.getElementById('babForm').onsubmit = (e) => {
+  e.preventDefault();
+  const editId = document.getElementById('bEditId').value;
+  const kelas = document.getElementById('bKelas').value;
+  const judul = document.getElementById('bJudul').value.trim();
+  const desk = document.getElementById('bDesk').value.trim();
+  const isi = quill.root.innerHTML;
 
-function say(id, t, err) {
-  const e = $(id);
-  e.textContent = t || '';
-  e.classList.toggle('err', !!err);
-}
+  if(!judul || isi === '<p><br></p>') return alert('Judul dan isi materi wajib diisi!');
 
-const FORMS = ['babForm', 'uploadForm', 'videoForm'];
-function showForm(id) {
-  FORMS.forEach(f => { $(f).hidden = f !== id; });
-  if (id) {
-    $(id).scrollIntoView({ block: 'nearest' });
-    // Reset form saat dibuka untuk posting baru
-    if (id === 'babForm') { $('babFormTitle').textContent = 'Posting materi bab'; $('bSubmit').textContent = 'Simpan materi'; $('bEditId').value = ''; }
-    if (id === 'uploadForm') { $('docFormTitle').textContent = 'Unggah dokumen pembelajaran'; $('upSubmit').textContent = 'Unggah dokumen'; $('dEditId').value = ''; $('berkas').required = true; $('docFileNote').style.display='none'; }
-    if (id === 'videoForm') { $('vidFormTitle').textContent = 'Posting video pembelajaran'; $('vSubmit').textContent = 'Simpan video'; $('vEditId').value = ''; $('vBerkas').required = false; $('vFileNote').style.display='none'; }
+  let bank = JSON.parse(localStorage.getItem(KEY_MATERI)) || {};
+  if(!bank[kelas]) bank[kelas] = [];
+
+  if (editId) {
+    const index = bank[kelas].findIndex(m => m.id === editId);
+    if (index !== -1) {
+      bank[kelas][index] = { ...bank[kelas][index], judul, desk, isi, waktu: new Date().toISOString() };
+    }
+  } else {
+    bank[kelas].push({ id: Date.now().toString(), judul, desk, isi, waktu: new Date().toISOString() });
   }
-}
 
-document.querySelectorAll('[data-tutup]').forEach(b => {
-  b.onclick = () => { showForm(null); resetAllForms(); };
-});
-
-$('vSumber').onchange = () => {
-  const isFile = $('vSumber').value === 'file';
-  $('vUrlBox').hidden = isFile;
-  $('vFileBox').hidden = !isFile;
+  localStorage.setItem(KEY_MATERI, JSON.stringify(bank));
+  
+  document.getElementById('babForm').reset();
+  quill.root.innerHTML = '';
+  document.getElementById('bEditId').value = '';
+  document.getElementById('bSubmit').textContent = 'Simpan Materi';
+  renderMateri();
+  alert(editId ? 'Materi diperbarui!' : 'Materi berhasil ditambahkan!');
 };
 
-document.querySelectorAll('.tabs button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
-    kelas = b.dataset.kelas;
-    $('lblKelas1').textContent = 'Kelas ' + kelas;
-    $('lblKelas2').textContent = 'Kelas ' + kelas;
-    $('lblKelas3').textContent = 'Kelas ' + kelas;
-    renderAll();
-  };
-});
-
-// Fungsi Reset Form
-function resetAllForms() {
-  $('babForm').reset(); quill.root.innerHTML = ''; $('bEditId').value = '';
-  $('uploadForm').reset(); $('dEditId').value = ''; $('docFileNote').style.display='none'; $('berkas').required = true;
-  $('videoForm').reset(); $('vEditId').value = ''; $('vFileNote').style.display='none'; $('vBerkas').required = false;
-  $('vSumber').dispatchEvent(new Event('change'));
-}
-
-function renderAll() {
-  const bBox = $('adminBabs');
-  const fBabs = babs.filter(b => b.kelas === kelas);
-  bBox.innerHTML = fBabs.length ? '' : '<p class="empty">Belum ada materi tambahan untuk kelas ini.</p>';
-  fBabs.forEach(b => {
-    const card = document.createElement('div');
-    card.className = 'card';
-    // Tambahkan tombol Edit
-    card.innerHTML = `
-      <h3>${esc(b.judul)}</h3>
-      <p>${esc(b.deskripsi || 'Materi tambahan guru.')}</p>
-      <p style="display:flex; gap:0.5rem;">
-        <button class="btn ghost small edit-bab" type="button">Edit</button>
-        <button class="btn danger small hapus-bab" type="button">Hapus</button>
-      </p>`;
-    
-    // Logika Hapus
-    card.querySelector('.hapus-bab').onclick = async () => {
-      if (!confirm('Hapus materi "' + b.judul + '"?')) return;
-      const { error } = await sb.from('bab').delete().eq('id', b.id);
-      if (error) { alert('Gagal menghapus: ' + error.message); return; }
-      await loadBabs();
-    };
-    
-    // Logika Edit
-    card.querySelector('.edit-bab').onclick = () => {
-      showForm('babForm');
-      $('babFormTitle').textContent = 'Edit materi bab';
-      $('bSubmit').textContent = 'Update materi';
-      $('bEditId').value = b.id;
-      $('bKelas').value = b.kelas;
-      $('bJudul').value = b.judul;
-      $('bDesk').value = b.deskripsi || '';
-      $('bTujuan').value = b.tujuan || '';
-      $('bIstilah').value = b.istilah || '';
-      quill.root.innerHTML = b.ringkasan || '';
-    };
-    bBox.appendChild(card);
+function renderMateri() {
+  const bank = JSON.parse(localStorage.getItem(KEY_MATERI)) || {};
+  const box = document.getElementById('listMateri');
+  
+  let html = '';
+  ['X', 'XI', 'XII'].forEach(kelas => {
+    if (bank[kelas] && bank[kelas].length > 0) {
+      html += `<h3 style="margin-top:20px; color:var(--teal); font-size:1.1rem;">Kelas ${kelas}</h3>`;
+      html += `<table><tbody>`;
+      bank[kelas].forEach(m => {
+        html += `
+          <tr>
+            <td>
+              <strong>${m.judul}</strong><br>
+              <small style="color:var(--muted)">${m.desk || '-'}</small>
+            </td>
+            <td style="width:150px; text-align:right;">
+              <button class="btn ghost small" onclick="editMateri('${kelas}', '${m.id}')">Edit</button>
+              <button class="btn danger small" onclick="hapusMateri('${kelas}', '${m.id}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += `</tbody></table>`;
+    }
   });
 
-  const dBox = $('adminDocs');
-  dBox.innerHTML = '';
-  const fDocs = docs.filter(d => d.kelas === kelas || d.kelas === 'Semua');
-  if (!fDocs.length) dBox.innerHTML = '<p class="empty">Belum ada dokumen untuk kelas ini.</p>';
-  fDocs.forEach(d => {
-    const r = document.createElement('div');
-    r.className = 'doc';
-    const info = document.createElement('div');
-    info.className = 'info';
-    const ext = (d.nama_file && d.nama_file.includes('.')) ? d.nama_file.split('.').pop().toUpperCase() : 'FILE';
-    info.innerHTML = `<b>${esc(d.judul)}</b><small>${esc(ext)} · ${fmt(d.ukuran)} · ${d.kelas === 'Semua' ? 'Semua kelas' : 'Kelas ' + d.kelas} · ${tgl(d.created_at)}</small>`;
-    const act = document.createElement('div');
-    act.className = 'act';
-    
-    const editBtn = document.createElement('button');
-    editBtn.className = 'btn ghost small';
-    editBtn.type = 'button';
-    editBtn.textContent = 'Edit';
-    editBtn.onclick = () => {
-      showForm('uploadForm');
-      $('docFormTitle').textContent = 'Edit dokumen pembelajaran';
-      $('upSubmit').textContent = 'Update dokumen';
-      $('dEditId').value = d.id;
-      $('judul').value = d.judul;
-      $('kls').value = d.kelas;
-      $('berkas').required = false; // Tidak wajib upload ulang
-      $('docFileNote').style.display = 'block'; // Tampilkan pesan
-    };
-
-    const del = document.createElement('button');
-    del.className = 'btn danger small';
-    del.type = 'button';
-    del.textContent = 'Hapus';
-    del.onclick = async () => {
-      if (!confirm('Hapus dokumen "' + d.judul + '"?')) return;
-      if (d.path) {
-        const r1 = await sb.storage.from(BUCKET).remove([d.path]);
-        if (r1.error) { alert('Gagal menghapus berkas: ' + r1.error.message); return; }
-      }
-      const r2 = await sb.from('dokumen').delete().eq('id', d.id);
-      if (r2.error) { alert('Gagal menghapus data: ' + r2.error.message); return; }
-      await loadDocs();
-    };
-    act.append(editBtn, del);
-    r.append(info, act);
-    dBox.appendChild(r);
-  });
-
-  const vBox = $('adminVids');
-  vBox.innerHTML = '';
-  const fVids = vids.filter(v => v.kelas === kelas || v.kelas === 'Semua');
-  if (!fVids.length) vBox.innerHTML = '<p class="empty">Belum ada video untuk kelas ini.</p>';
-  fVids.forEach(v => {
-    const r = document.createElement('div');
-    r.className = 'doc';
-    const info = document.createElement('div');
-    info.className = 'info';
-    const tipe = v.storage_path ? 'Berkas Video' : 'Tautan Video';
-    info.innerHTML = `<b>${esc(v.judul)}</b><small>${tipe} · ${v.kelas === 'Semua' ? 'Semua kelas' : 'Kelas ' + v.kelas} · ${tgl(v.created_at)}</small>`;
-    const act = document.createElement('div');
-    act.className = 'act';
-    
-    const editBtn = document.createElement('button');
-    editBtn.className = 'btn ghost small';
-    editBtn.type = 'button';
-    editBtn.textContent = 'Edit';
-    editBtn.onclick = () => {
-      showForm('videoForm');
-      $('vidFormTitle').textContent = 'Edit video pembelajaran';
-      $('vSubmit').textContent = 'Update video';
-      $('vEditId').value = v.id;
-      $('vJudul').value = v.judul;
-      $('vKelas').value = v.kelas;
-      $('vDesk').value = v.deskripsi || '';
-      
-      if (v.storage_path) {
-        $('vSumber').value = 'file';
-        $('vSumber').dispatchEvent(new Event('change'));
-        $('vBerkas').required = false;
-        $('vFileNote').style.display = 'block'; // Tampilkan pesan
-      } else {
-        $('vSumber').value = 'url';
-        $('vSumber').dispatchEvent(new Event('change'));
-        $('vUrl').value = v.video_url || '';
-      }
-    };
-
-    const del = document.createElement('button');
-    del.className = 'btn danger small';
-    del.type = 'button';
-    del.textContent = 'Hapus';
-    del.onclick = async () => {
-      if (!confirm('Hapus video "' + v.judul + '"?')) return;
-      if (v.storage_path) {
-        const r1 = await sb.storage.from(BUCKET).remove([v.storage_path]);
-        if (r1.error) { alert('Gagal menghapus berkas video: ' + r1.error.message); return; }
-      }
-      const r2 = await sb.from('video_materi').delete().eq('id', v.id);
-      if (r2.error) { alert('Gagal menghapus data video: ' + r2.error.message); return; }
-      await loadVids();
-    };
-    act.append(editBtn, del);
-    r.append(info, act);
-    vBox.appendChild(r);
-  });
-}
-
-async function loadBabs() {
-  const { data, error } = await sb.from('bab').select('*').order('created_at', { ascending: true });
-  if (error) console.error('Gagal memuat bab:', error.message);
-  babs = data || [];
-  renderAll();
-}
-
-async function loadDocs() {
-  const { data, error } = await sb.from('dokumen').select('*').order('created_at', { ascending: false });
-  if (error) console.error('Gagal memuat dokumen:', error.message);
-  docs = data || [];
-  renderAll();
-}
-
-async function loadVids() {
-  const { data, error } = await sb.from('video_materi').select('*').order('created_at', { ascending: false });
-  if (error) console.error('Gagal memuat video:', error.message);
-  vids = data || [];
-  renderAll();
-}
-
-async function initAdmin() {
-  if (!sb) {
-    $('guardMsg').textContent = 'Klien Supabase tidak dapat diinisialisasi.';
-    return;
+  if (html === '') {
+    box.innerHTML = '<div class="empty">Belum ada materi yang diunggah.</div>';
+  } else {
+    box.innerHTML = html;
   }
-
-  const { data: { session }, error: sessErr } = await sb.auth.getSession();
-  if (sessErr || !session) {
-    $('guardMsg').textContent = 'Silakan login terlebih dahulu sebagai admin.';
-    $('goLoginBtn').hidden = false;
-    return;
-  }
-
-  const { data: adm, error: admErr } = await sb
-    .from('admins')
-    .select('id')
-    .eq('id', session.user.id)
-    .maybeSingle();
-
-  if (admErr || !adm) {
-    await sb.auth.signOut();
-    $('guardMsg').textContent = 'Akun Anda tidak memiliki hak akses admin.';
-    $('goLoginBtn').hidden = false;
-    return;
-  }
-
-  $('guardBox').hidden = true;
-  $('adminPanel').hidden = false;
-
-  $('openBabBtn').onclick = () => { showForm('babForm'); $('bKelas').value = kelas; $('bJudul').focus(); };
-  $('openDocBtn').onclick = () => { showForm('uploadForm'); $('kls').value = kelas; $('judul').focus(); };
-  $('openVidBtn').onclick = () => { showForm('videoForm'); $('vKelas').value = kelas; $('vJudul').focus(); };
-  $('logoutBtn').onclick = async () => { await sb.auth.signOut(); window.location.href = 'login.html'; };
-
-  // --- LOGIKA SUBMIT MATERI BAB (INSERT / UPDATE) ---
-  $('babForm').onsubmit = async e => {
-    e.preventDefault();
-    const editId = $('bEditId').value;
-    const judul = $('bJudul').value.trim();
-    const ring = quill.root.innerHTML;
-    if (judul.length < 3 || ring.length < 20) {
-      say('bMsg', 'Isi judul dan materi (minimal 20 karakter).', true);
-      return;
-    }
-
-    $('bSubmit').disabled = true;
-    say('bMsg', editId ? 'Memperbarui…' : 'Menyimpan…');
-    
-    const payload = {
-      kelas: $('bKelas').value,
-      judul,
-      deskripsi: $('bDesk').value.trim() || null,
-      tujuan: $('bTujuan').value.trim() || null,
-      ringkasan: ring,
-      istilah: $('bIstilah').value.trim() || null
-    };
-
-    try {
-      let error;
-      if (editId) {
-        // Mode Edit
-        const res = await sb.from('bab').update(payload).eq('id', editId);
-        error = res.error;
-      } else {
-        // Mode Tambah
-        const res = await sb.from('bab').insert(payload);
-        error = res.error;
-      }
-      if (error) throw error;
-      
-      const k = $('bKelas').value;
-      resetAllForms();
-      $('bKelas').value = k;
-      say('bMsg', editId ? 'Materi berhasil diperbarui.' : 'Materi berhasil diposting.');
-      showForm(null);
-      await loadBabs();
-    } catch (err) {
-      say('bMsg', 'Gagal menyimpan: ' + err.message, true);
-    } finally {
-      $('bSubmit').disabled = false;
-    }
-  };
-
-  // --- LOGIKA SUBMIT DOKUMEN (INSERT / UPDATE) ---
-  $('uploadForm').onsubmit = async e => {
-    e.preventDefault();
-    const editId = $('dEditId').value;
-    const f = $('berkas').files[0];
-    const judul = $('judul').value.trim();
-    
-    if (judul.length < 3) {
-      say('upMsg', 'Isi judul dokumen.', true);
-      return;
-    }
-    if (!editId && !f) {
-      say('upMsg', 'Pilih berkas yang akan diunggah.', true);
-      return;
-    }
-    if (f && f.size > 10 * 1024 * 1024) {
-      say('upMsg', 'Ukuran berkas maksimal 10 MB.', true);
-      return;
-    }
-
-    $('upSubmit').disabled = true;
-    say('upMsg', editId ? 'Memperbarui dokumen…' : 'Mengunggah dokumen…');
-
-    try {
-      let payload = {
-        judul,
-        kelas: $('kls').value
-      };
-
-      // Jika ada file baru, upload dan ganti path
-      if (f) {
-        const path = 'dokumen/' + Date.now() + '-' + safeName(f.name);
-        const up = await sb.storage.from(BUCKET).upload(path, f, { contentType: f.type || undefined });
-        if (up.error) throw up.error;
-        
-        // Jika mode edit, hapus file lama
-        if (editId) {
-          const oldData = docs.find(d => d.id === editId);
-          if (oldData && oldData.path) {
-             await sb.storage.from(BUCKET).remove([oldData.path]);
-          }
-        }
-        
-        payload.path = path;
-        payload.nama_file = f.name;
-        payload.ukuran = f.size;
-      }
-
-      let error;
-      if (editId) {
-        const res = await sb.from('dokumen').update(payload).eq('id', editId);
-        error = res.error;
-      } else {
-        const res = await sb.from('dokumen').insert(payload);
-        error = res.error;
-      }
-      if (error) throw error;
-
-      const k = $('kls').value;
-      resetAllForms();
-      $('kls').value = k;
-      say('upMsg', editId ? 'Dokumen berhasil diperbarui.' : 'Dokumen berhasil diunggah.');
-      showForm(null);
-      await loadDocs();
-    } catch (err) {
-      say('upMsg', 'Gagal memproses dokumen: ' + err.message, true);
-    } finally {
-      $('upSubmit').disabled = false;
-    }
-  };
-
-  // --- LOGIKA SUBMIT VIDEO (INSERT / UPDATE) ---
-  $('videoForm').onsubmit = async e => {
-    e.preventDefault();
-    const editId = $('vEditId').value;
-    const judul = $('vJudul').value.trim();
-    const sumber = $('vSumber').value;
-    const desk = $('vDesk').value.trim() || null;
-    const klsVid = $('vKelas').value;
-    
-    if (judul.length < 3) {
-      say('vMsg', 'Judul video minimal 3 karakter.', true);
-      return;
-    }
-
-    $('vSubmit').disabled = true;
-    say('vMsg', editId ? 'Memperbarui video…' : 'Menyimpan video…');
-    
-    let payload = { judul, kelas: klsVid, deskripsi: desk };
-
-    try {
-      if (sumber === 'url') {
-        const u = $('vUrl').value.trim();
-        if (!u) { say('vMsg', 'Masukkan tautan video terlebih dahulu.', true); return; }
-        payload.video_url = u;
-        // Jika ganti dari file ke URL, hapus file lama
-        if (editId) {
-          const oldData = vids.find(v => v.id === editId);
-          if (oldData && oldData.storage_path) {
-             await sb.storage.from(BUCKET).remove([oldData.storage_path]);
-             payload.storage_path = null;
-          }
-        }
-      } else {
-        const vf = $('vBerkas').files[0];
-        if (!editId && !vf) { say('vMsg', 'Pilih berkas video terlebih dahulu.', true); return; }
-        if (vf && vf.size > 50 * 1024 * 1024) { say('vMsg', 'Ukuran video maksimal 50 MB.', true); return; }
-        
-        if (vf) {
-          const vPath = 'video/' + Date.now() + '-' + safeName(vf.name);
-          const up = await sb.storage.from(BUCKET).upload(vPath, vf, { contentType: vf.type || 'video/mp4' });
-          if (up.error) throw up.error;
-          
-          // Hapus file lama jika edit
-          if (editId) {
-            const oldData = vids.find(v => v.id === editId);
-            if (oldData && oldData.storage_path) {
-               await sb.storage.from(BUCKET).remove([oldData.storage_path]);
-            }
-          }
-          
-          payload.storage_path = vPath;
-          payload.video_url = pubUrl(vPath);
-        }
-      }
-
-      let error;
-      if (editId) {
-        const res = await sb.from('video_materi').update(payload).eq('id', editId);
-        error = res.error;
-      } else {
-        const res = await sb.from('video_materi').insert(payload);
-        error = res.error;
-      }
-      if (error) throw error;
-
-      const k = $('vKelas').value;
-      resetAllForms();
-      $('vKelas').value = k;
-      say('vMsg', editId ? 'Video berhasil diperbarui.' : 'Video pembelajaran berhasil diposting.');
-      showForm(null);
-      await loadVids();
-    } catch (err) {
-      say('vMsg', 'Gagal menyimpan data video: ' + err.message, true);
-    } finally {
-      $('vSubmit').disabled = false;
-    }
-  };
-
-  await Promise.all([loadBabs(), loadDocs(), loadVids()]);
 }
 
-initAdmin();
+window.hapusMateri = (kelas, id) => {
+  if (!confirm('Hapus materi ini?')) return;
+  let bank = JSON.parse(localStorage.getItem(KEY_MATERI)) || {};
+  bank[kelas] = bank[kelas].filter(m => m.id !== id);
+  localStorage.setItem(KEY_MATERI, JSON.stringify(bank));
+  renderMateri();
+};
+
+window.editMateri = (kelas, id) => {
+  let bank = JSON.parse(localStorage.getItem(KEY_MATERI)) || {};
+  const materi = bank[kelas].find(m => m.id === id);
+  if (!materi) return;
+
+  document.getElementById('bEditId').value = materi.id;
+  document.getElementById('bKelas').value = kelas;
+  document.getElementById('bJudul').value = materi.judul;
+  document.getElementById('bDesk').value = materi.desk || '';
+  quill.root.innerHTML = materi.isi;
+  document.getElementById('bSubmit').textContent = 'Update Materi';
+  
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+renderMateri();
 </script>
 </body>
 </html>
