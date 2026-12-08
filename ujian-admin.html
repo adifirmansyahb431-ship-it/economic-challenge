@@ -51,6 +51,12 @@ th{background:var(--soft);font-family:var(--head);color:var(--teal)}
 footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-size:.9rem;text-align:center;background-color:var(--surface);font-weight:500}
 .ql-container{font-family:var(--body);font-size:1rem;background:#fff;color:#000;border-bottom-left-radius:8px;border-bottom-right-radius:8px}
 .ql-toolbar{border-top-left-radius:8px;border-top-right-radius:8px;background:#f8fafc}
+
+/* Memunculkan ikon Justify */
+.ql-snow .ql-picker.ql-align .ql-picker-item[data-value="justify"]::before,
+.ql-snow .ql-picker.ql-align .ql-picker-label[data-value="justify"]::before {
+    content: "\ea0c" !important; 
+}
 </style>
 </head>
 <body>
@@ -68,7 +74,7 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
 
 <main><div class="wrap">
   <h1>Kelola Ujian & Bank Soal</h1>
-  <p class="intro">Buat kode ujian, upload soal via Excel/CSV atau ketik manual (mendukung gambar & tabel).</p>
+  <p class="intro">Buat kode ujian, upload soal via Excel/CSV atau ketik manual (mendukung gambar, tabel & perataan paragraf).</p>
 
   <div class="card">
     <h2>1. Buat Ujian Baru</h2>
@@ -97,9 +103,11 @@ footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-si
     <!-- TAB MANUAL -->
     <div id="tab-manual" class="tab-content active">
       <label style="margin-top:16px">Pertanyaan</label>
+      <!-- Toolbar Pertanyaan: Bold, Italic, Underline, List, Align, Image, Table -->
       <div id="editorPertanyaan" style="height:150px; background:white; color:black;"></div>
       
       <label>Opsi A</label>
+      <!-- Toolbar Opsi: Hanya Align dan Bold/Italic agar ringkas -->
       <div id="editorOpsiA" style="height:80px; background:white; color:black;"></div>
       
       <label>Opsi B</label>
@@ -157,19 +165,31 @@ const KEY_UJIAN = 'ujian_bank';
 const KEY_HASIL = 'ujian_hasil';
 let draftSoal = []; 
 
-const toolbarOptions = [
+// --- KONFIGURASI TOOLBAR QUILL ---
+// Toolbar untuk Pertanyaan (Lengkap: Justify, List, Image, Table)
+const toolbarPertanyaan = [
   ['bold', 'italic', 'underline'],
   [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+  [{ 'align': ['', 'center', 'right', 'justify'] }],
   ['image'], 
   ['table'],
   ['clean']
 ];
-const qPertanyaan = new Quill('#editorPertanyaan', { theme: 'snow', modules: { toolbar: toolbarOptions } });
-const qOpsiA = new Quill('#editorOpsiA', { theme: 'snow', modules: { toolbar: [['image']] } });
-const qOpsiB = new Quill('#editorOpsiB', { theme: 'snow', modules: { toolbar: [['image']] } });
-const qOpsiC = new Quill('#editorOpsiC', { theme: 'snow', modules: { toolbar: [['image']] } });
-const qOpsiD = new Quill('#editorOpsiD', { theme: 'snow', modules: { toolbar: [['image']] } });
-const qOpsiE = new Quill('#editorOpsiE', { theme: 'snow', modules: { toolbar: [['image']] } });
+
+// Toolbar untuk Opsi A-E (Ringkas: Cukup Justify, Bold/Italic)
+const toolbarOpsi = [
+  ['bold', 'italic'],
+  [{ 'align': ['', 'center', 'right', 'justify'] }],
+  ['clean']
+];
+
+// Inisialisasi Semua Editor Quill
+const qPertanyaan = new Quill('#editorPertanyaan', { theme: 'snow', modules: { toolbar: toolbarPertanyaan } });
+const qOpsiA = new Quill('#editorOpsiA', { theme: 'snow', modules: { toolbar: toolbarOpsi } });
+const qOpsiB = new Quill('#editorOpsiB', { theme: 'snow', modules: { toolbar: toolbarOpsi } });
+const qOpsiC = new Quill('#editorOpsiC', { theme: 'snow', modules: { toolbar: toolbarOpsi } });
+const qOpsiD = new Quill('#editorOpsiD', { theme: 'snow', modules: { toolbar: toolbarOpsi } });
+const qOpsiE = new Quill('#editorOpsiE', { theme: 'snow', modules: { toolbar: toolbarOpsi } });
 
 function switchTab(tabId) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -193,6 +213,7 @@ document.getElementById('btnTambahSoal').onclick = () => {
 
   draftSoal.push({ q: q, o: [a, b, c, d, e], a: ans });
   
+  // Reset Editor
   qPertanyaan.root.innerHTML = '';
   qOpsiA.root.innerHTML = '';
   qOpsiB.root.innerHTML = '';
@@ -217,7 +238,7 @@ document.getElementById('fileExcel').onchange = (e) => {
     let count = 0;
     for(let i = 1; i < json.length; i++) {
       const row = json[i];
-      if(!row || row.length < 7) continue; // Wajib 7 kolom (Pertanyaan, A, B, C, D, E, Jawaban)
+      if(!row || row.length < 7) continue; // Wajib 7 kolom
       
       const q = row[0] || '';
       const o = [row[1] || '', row[2] || '', row[3] || '', row[4] || '', row[5] || ''];
