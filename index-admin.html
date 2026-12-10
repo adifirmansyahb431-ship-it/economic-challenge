@@ -17,6 +17,7 @@
     --line: #EAB308;         /* Kuning Emas */
     --teal: #1D4ED8;         /* Biru Royal */
     --gold: #CA8A04;
+    --demand: #DC2626;       /* Merah untuk tombol keluar */
     --soft: #FEF08A;
     --head: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
     --body: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
@@ -47,8 +48,25 @@
   nav a:hover { color: var(--teal); background: var(--soft); }
   nav a[aria-current="page"] { color: var(--teal); background: var(--soft); border-bottom: 3px solid var(--teal); }
   
-  .btn-switch { background: var(--gold) !important; color: #fff !important; padding: 8px 16px !important; margin-left: 10px; }
+  .btn-switch { background: var(--gold) !important; color: #fff !important; padding: 8px 16px !important; margin-left: 10px; border-radius: 6px;}
   .btn-switch:hover { background: #a16207 !important; }
+
+  /* Tombol Keluar */
+  .btn-logout {
+    background: transparent;
+    color: var(--demand);
+    border: 1.5px solid var(--demand);
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font: 700 0.95rem var(--body);
+    margin-left: 10px;
+    transition: 0.2s;
+  }
+  .btn-logout:hover {
+    background: var(--demand);
+    color: white;
+  }
 
   /* --- MAIN KONTEN --- */
   main { flex: 1; padding: 50px 0 60px; }
@@ -84,7 +102,7 @@
     header.top .wrap { flex-direction: column; align-items: flex-start; }
     nav { margin-top: 10px; width: 100%; }
     nav a { padding: 6px 10px; font-size: 0.85rem; }
-    .btn-switch { margin-left: 0; }
+    .btn-switch, .btn-logout { margin-left: 0; margin-top: 5px; }
   }
 </style>
 </head>
@@ -102,7 +120,10 @@
     <a href="admin.html">Bank Soal</a>
     <a href="ujian-admin.html">Kelola Ujian</a>
     <a href="media-admin.html">Kelola Media</a>
+    
+    <!-- TOMBOL LIHAT SISWA & KELUAR -->
     <a href="index.html" class="btn-switch">Lihat Situs Siswa &rarr;</a>
+    <button onclick="logoutAdmin()" class="btn-logout">Keluar</button>
   </nav>
 </div></header>
 
@@ -168,6 +189,16 @@
 <footer><div class="wrap">&copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.</div></footer>
 
 <script>
+// FUNGSI LOGOUT ADMIN
+function logoutAdmin() {
+  if (confirm('Apakah Anda yakin ingin keluar dari Panel Admin?')) {
+    // Hapus sesi admin dari browser
+    sessionStorage.removeItem('admin_session');
+    // Arahkan kembali ke Beranda
+    window.location.href = 'index.html';
+  }
+}
+
 // Menghitung statistik secara otomatis dari LocalStorage
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Hitung Materi
