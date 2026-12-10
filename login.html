@@ -50,6 +50,7 @@ input:focus{border-color:var(--teal); background:#fff;}
 
 .back-link{display:block; text-align:center; margin-top:20px; font-size:0.9rem; color:var(--muted); font-weight:500;}
 .back-link:hover{color:var(--teal);}
+.msg { font-size: 0.9rem; font-weight: 700; margin-top: 10px; text-align: center; }
 
 /* UTILITY */
 .hidden { display:none !important; }
@@ -67,6 +68,7 @@ footer{border-top:2px solid var(--line);padding:20px 0;color:var(--teal);font-si
   <nav aria-label="Navigasi utama">
     <a href="index.html">Beranda</a>
     <a href="materi.html">Materi</a>
+    <a href="kuis.html">Kuis</a>
     <a href="ujian.html">Ruang Ujian</a>
     <a href="media.html">Media</a>
   </nav>
@@ -97,15 +99,17 @@ footer{border-top:2px solid var(--line);padding:20px 0;color:var(--teal);font-si
       <button type="submit" class="btn">Masuk sebagai Siswa</button>
     </form>
 
-    <!-- FORM LOGIN ADMIN -->
+    <!-- FORM LOGIN ADMIN (Terhubung Supabase) -->
     <form id="formAdmin" class="hidden" onsubmit="loginAdmin(event)">
-      <label>Username Admin</label>
-      <input type="text" id="adminUser" placeholder="Ketik username" required>
+      <label>Username (Email Admin)</label>
+      <input type="email" id="adminUser" placeholder="admin@gmail.com" required autocomplete="username">
       
       <label>Password</label>
-      <input type="password" id="adminPass" placeholder="Ketik password" required>
+      <input type="password" id="adminPass" placeholder="Masukkan password" required autocomplete="current-password">
       
-      <button type="submit" class="btn" style="background:var(--gold);">Masuk sebagai Admin</button>
+      <p class="msg" id="adminMsg"></p>
+      
+      <button type="submit" class="btn" id="adminBtn" style="background:var(--gold);">Masuk sebagai Admin</button>
     </form>
 
     <a href="index.html" class="back-link">&larr; Kembali ke Beranda</a>
@@ -115,6 +119,10 @@ footer{border-top:2px solid var(--line);padding:20px 0;color:var(--teal);font-si
 <footer>
   <div class="wrap">&copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.</div>
 </footer>
+
+<!-- Library Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 
 <script>
 // Fungsi ganti tab
@@ -133,41 +141,78 @@ function switchTab(tipe) {
   }
 }
 
-// Proses Login Siswa
+// Proses Login Siswa (Simulasi Sederhana)
 function loginSiswa(e) {
   e.preventDefault();
   const nama = document.getElementById('siswaNama').value.trim();
   const nisn = document.getElementById('siswaNisn').value.trim();
 
   if(nama && nisn) {
-    // Simpan sesi siswa ke sessionStorage
     const siswaSession = { nama: nama, nisn: nisn };
     sessionStorage.setItem('siswa_session', JSON.stringify(siswaSession));
-    
-    // Arahkan ke halaman utama siswa
     window.location.href = 'index.html';
   }
 }
 
-// Proses Login Admin
-function loginAdmin(e) {
+// Proses Login Admin (Terhubung ke Supabase)
+async function loginAdmin(e) {
   e.preventDefault();
+  
   const user = document.getElementById('adminUser').value.trim();
   const pass = document.getElementById('adminPass').value.trim();
+  const msg = document.getElementById('adminMsg');
+  const btn = document.getElementById('adminBtn');
 
-  // ==========================================
-  // GANTI 'admin' DAN 'admin123' DI BAWAH INI
-  // DENGAN USERNAME & PASSWORD RAHASIA ANDA
-  // ==========================================
-  if(user === 'admin' && pass === 'admin123') {
+  // Inisialisasi Supabase
+  const cfg = window.SITE_CONFIG || {};
+  if(!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
+    msg.style.color = 'var(--demand)';
+    msg.textContent = 'Konfigurasi database (config.js) belum lengkap.';
+    return;
+  }
+  
+  const sb = supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+  btn.disabled = true;
+  msg.style.color = 'var(--ink)';
+  msg.textContent = 'Memeriksa akun...';
+
+  try {
+    // 1. Login ke Supabase Auth
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: user,
+      password: pass,
+    });
+
+    if (error) throw new Error("Auth Gagal: " + error.message);
+
+    // 2. Cek apakah ID ini terdaftar di tabel admins
+    const { data: adminData, error: adminError } = await sb
+      .from('admins')
+      .select('id')
+      .eq('id', data.user.id)
+      .maybeSingle();
+
+    if (adminError) throw new Error("Cek Admin Gagal: " + adminError.message);
     
-    // Simpan sesi admin (opsional, untuk validasi di halaman admin)
-    sessionStorage.setItem('admin_session', 'aktif');
+    if (!adminData) {
+      throw new Error("Akun ini tidak memiliki hak akses Admin.");
+    }
+
+    // Berhasil
+    msg.style.color = 'var(--teal)';
+    msg.textContent = 'Login berhasil! Mengalihkan...';
     
-    // Arahkan ke Dasbor Admin
-    window.location.href = 'index-admin.html';
-  } else {
-    alert('Username atau Password Admin salah!');
+    setTimeout(() => { 
+      window.location.href = 'materi-admin.html'; 
+    }, 1000);
+
+  } catch (err) {
+    msg.style.color = 'var(--demand)';
+    // Menampilkan pesan error asli agar Anda tahu masalahnya
+    msg.textContent = err.message;
+  } finally {
+    btn.disabled = false;
   }
 }
 </script>
