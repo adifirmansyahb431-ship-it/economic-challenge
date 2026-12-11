@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload Nilai Leger — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FDE047; --surface: #FFFFFF; --ink: #1E3A8A; --muted: #475569;
+    --line: #EAB308; --teal: #1D4ED8; --gold: #CA8A04; --demand: #DC2626; --soft: #FEF08A;
+    --head: "Bricolage Grotesque", sans-serif; --body: "Plus Jakarta Sans", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.65 var(--body); min-height: 100vh; display: flex; flex-direction: column; }
+  h1, h2, h3 { font-family: var(--head); margin: 0; line-height: 1.2; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; width: 100%; }
+
+  /* HEADER */
+  header.top { position: sticky; top: 0; z-index: 100; border-bottom: 2px solid var(--line); background-color: var(--surface); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
+  .brand { font: 800 1.15rem var(--head); color: var(--teal); display: flex; align-items: center; gap: 12px; }
+  .brand img { height: 45px; width: auto; }
+  .brand small { display: block; font: 500 .75rem var(--body); color: var(--muted); }
+  nav { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+  nav a { font-weight: 600; color: var(--muted); padding: 8px 12px; border-radius: 6px; transition: all 0.2s; font-size: 0.95rem; }
+  nav a:hover, nav a[aria-current="page"] { color: var(--teal); background: var(--soft); }
+  nav a[aria-current="page"] { border-bottom: 3px solid var(--teal); }
+  .btn-switch { background: var(--gold) !important; color: #fff !important; padding: 8px 16px !important; margin-left: 10px; border-radius: 6px;}
+  .btn-logout { background: transparent; color: var(--demand); border: 1.5px solid var(--demand); padding: 8px 16px; border-radius: 6px; cursor: pointer; font: 700 0.95rem var(--body); margin-left: 10px; transition: 0.2s; }
+  .btn-logout:hover { background: var(--demand); color: white; }
+
+  /* MAIN CONTENT */
+  main { flex: 1; padding: 40px 0; }
+  .panel { background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  
+  label { display: block; font-weight: 700; margin: 15px 0 5px; color: var(--ink); }
+  input[type="text"], input[type="file"] { width: 100%; padding: 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font-family: var(--body); outline: none; transition: border 0.2s; }
+  input[type="text"]:focus, input[type="file"]:focus { border-color: var(--teal); background: #fff; }
+  
+  .btn { background: var(--teal); color: white; padding: 10px 20px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 15px; transition: 0.2s; display: inline-block; }
+  .btn:hover { background: #1E3A8A; }
+  
+  .doc-list { display: grid; gap: 10px; }
+  .doc-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 15px; border-radius: 8px; border: 1px solid var(--line); flex-wrap: wrap; gap: 10px; }
+  .doc-item h4 { margin: 0 0 5px; color: var(--teal); font-size: 1.1rem; }
+  .doc-item small { color: var(--muted); font-size: 0.85rem; }
+  
+  .btn-danger { background: var(--demand); color: white; padding: 8px 14px; border-radius: 6px; border: none; cursor: pointer; font-size: 0.85rem; font-weight: bold; transition: 0.2s; }
+  .btn-danger:hover { background: #b91c1c; }
+  
+  .msg { font-weight: bold; margin-top: 15px; color: var(--teal); display: none; }
+  
+  footer { border-top: 2px solid var(--line); padding: 20px; text-align: center; background: var(--surface); color: var(--teal); font-weight: 500; }
+
+  @media (max-width: 768px) {
+    header.top .wrap { flex-direction: column; align-items: flex-start; }
+    nav { margin-top: 10px; width: 100%; }
+    nav a { padding: 6px 10px; font-size: 0.85rem; }
+    .btn-switch, .btn-logout { margin-left: 0; margin-top: 5px; }
+    .doc-item { flex-direction: column; align-items: flex-start; }
+    .doc-item > div:last-child { width: 100%; display: flex; gap: 10px; margin-top: 10px; }
+    .doc-item .btn { flex: 1; text-align: center; margin-top: 0; }
+    .doc-item .btn-danger { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="index-admin.html">
+    <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor">
+    <div>Admin Panel<small>MAN 3 Bogor</small></div>
+  </a>
+  <nav aria-label="Navigasi admin">
+    <a href="index-admin.html">Dasbor</a>
+    <a href="materi-admin.html">Kelola Materi</a>
+    <a href="admin.html">Bank Soal</a>
+    <a href="ujian-admin.html">Kelola Ujian</a>
+    <a href="leger-admin.html" aria-current="page">Upload Nilai</a>
+    <a href="media-admin.html">Kelola Media</a>
+    <a href="index.html" class="btn-switch">Lihat Situs Siswa &rarr;</a>
+    <button onclick="logoutAdmin()" class="btn-logout">Keluar</button>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+  <h1 style="color: var(--teal); margin-bottom: 10px;">Upload Nilai Leger</h1>
+  <p style="margin-bottom: 20px; color: var(--ink); font-weight: 500;">Unggah file Excel (XLS/XLSX) berisi rekap nilai leger tahun sebelumnya.</p>
+
+  <!-- FORM UNGGAH -->
+  <div class="panel">
+    <h3>Unggah File Nilai Baru</h3>
+    <form id="uploadForm">
+      <label>Judul / Keterangan File</label>
+      <input type="text" id="docTitle" placeholder="Contoh: Leger Nilai Kelas X - 2025/2026" required>
+      
+      <label>Pilih File Excel (Maks 10MB)</label>
+      <input type="file" id="docFile" accept=".xls,.xlsx" required>
+      
+      <button type="submit" class="btn" id="submitBtn">Unggah File Excel</button>
+      <p class="msg" id="statusMsg"></p>
+    </form>
+  </div>
+
+  <!-- DAFTAR FILE -->
+  <div class="panel">
+    <h3>File Leger Terunggah</h3>
+    <div class="doc-list" id="docList">
+      <p style="color: var(--muted);">Memuat data...</p>
+    </div>
+  </div>
+</div></main>
+
+<footer>&copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const cfg = window.SITE_CONFIG || {};
+  const sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase) ? supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
+  const BUCKET = "materi"; 
+
+  function logoutAdmin() {
+    if (confirm('Keluar dari Panel Admin?')) { sessionStorage.removeItem('admin_session'); window.location.href = 'index.html'; }
+  }
+
+  function say(t, err=false) {
+    const e = $('statusMsg');
+    e.style.display = 'block';
+    e.textContent = t;
+    e.style.color = err ? 'var(--demand)' : 'var(--teal)';
+  }
+
+  // --- 1. FUNGSI UNTUK MEMUAT DAFTAR FILE LEGER ---
+  async function loadDocs() {
+    if(!sb) return;
+    
+    // Ambil data dari tabel 'dokumen'
+    const { data, error } = await sb.from('dokumen').select('*').order('created_at', { ascending: false });
+    
+    const box = $('docList');
+    box.innerHTML = '';
+
+    if (error) {
+      box.innerHTML = '<p style="color:var(--demand)">Gagal memuat data: ' + error.message + '</p>';
+      return;
+    }
+
+    // Filter hanya yang berekstensi Excel (xls/xlsx)
+    const excelFiles = data ? data.filter(d => d.nama_file.endsWith('.xls') || d.nama_file.endsWith('.xlsx')) : [];
+
+    if (excelFiles.length === 0) {
+      box.innerHTML = '<p style="color:var(--muted)">Belum ada file nilai (Excel) yang diunggah.</p>';
+      return;
+    }
+
+    excelFiles.forEach(d => {
+      const item = document.createElement('div');
+      item.className = 'doc-item';
+      
+      const fileUrl = sb.storage.from(BUCKET).getPublicUrl(d.path).data.publicUrl;
+
+      item.innerHTML = `
+        <div>
+          <h4>${d.judul}</h4>
+          <small>File: ${d.nama_file} | Diunggah: ${new Date(d.created_at).toLocaleDateString('id-ID')}</small>
+        </div>
+        <div>
+          <a href="${fileUrl}" target="_blank" class="btn" style="padding: 6px 12px; font-size: 0.85rem; text-decoration: none; margin-right: 5px; background: var(--teal);">Unduh</a>
+          <button class="btn-danger" onclick="hapusDokumen('${d.id}', '${d.path}')">Hapus</button>
+        </div>
+      `;
+      box.appendChild(item);
+    });
+  }
+
+  // --- 2. FUNGSI UNGGAH FILE ---
+  $('uploadForm').onsubmit = async (e) => {
+    e.preventDefault();
+    if(!sb) return say('Koneksi database gagal.', true);
+
+    const title = $('docTitle').value.trim();
+    const file = $('docFile').files[0];
+    const btn = $('submitBtn');
+
+    if (file.size > 10 * 1024 * 1024) return say('Ukuran file maksimal 10 MB.', true);
+
+    btn.disabled = true;
+    say('Mengunggah file Excel...');
+
+    try {
+      const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+      const path = `leger/${Date.now()}-${safeName}`;
+      
+      // Upload ke Storage
+      const up = await sb.storage.from(BUCKET).upload(path, file);
+      if (up.error) throw up.error;
+
+      // Simpan info ke Tabel 'dokumen'
+      const ins = await sb.from('dokumen').insert({
+        judul: title,
+        kelas: 'Semua', // Agar muncul di semua kelas
+        path: path,
+        nama_file: file.name,
+        ukuran: file.size
+      });
+      
+      if (ins.error) {
+        await sb.storage.from(BUCKET).remove([path]); // Hapus file jika gagal simpan DB
+        throw ins.error;
+      }
+
+      say('File nilai berhasil diunggah!', false);
+      $('uploadForm').reset();
+      loadDocs();
+
+    } catch (err) {
+      say('Gagal: ' + err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // --- 3. FUNGSI HAPUS FILE ---
+  window.hapusDokumen = async (id, path) => {
+    if (!confirm('Yakin ingin menghapus file nilai ini?')) return;
+    
+    try {
+      if (path) await sb.storage.from(BUCKET).remove([path]);
+      const { error } = await sb.from('dokumen').delete().eq('id', id);
+      if (error) throw error;
+
+      alert('File berhasil dihapus.');
+      loadDocs();
+    } catch (err) {
+      alert('Gagal menghapus: ' + err.message);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', loadDocs);
+</script>
+</body>
+</html>
