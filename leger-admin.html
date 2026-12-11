@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Upload Nilai Leger — Admin Panel</title>
+<title>Upload & Tampil Nilai Leger — Admin Panel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- TAMBAHAN: LIBRARY UNTUK MEMBACA EXCEL -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
 <style>
   :root{
     --bg: #FDE047; --surface: #FFFFFF; --ink: #1E3A8A; --muted: #475569;
@@ -54,6 +57,14 @@
   
   .msg { font-weight: bold; margin-top: 15px; color: var(--teal); display: none; }
   
+  /* STYLING TABEL EXCEL */
+  .table-container { overflow-x: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 8px; max-height: 500px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; white-space: nowrap; }
+  th { background: var(--soft); color: var(--teal); position: sticky; top: 0; font-weight: 700; }
+  tr:nth-child(even) { background: #f9fafb; }
+  tr:hover { background: #f1f5f9; }
+
   footer { border-top: 2px solid var(--line); padding: 20px; text-align: center; background: var(--surface); color: var(--teal); font-weight: 500; }
 
   @media (max-width: 768px) {
@@ -88,8 +99,8 @@
 </div></header>
 
 <main><div class="wrap">
-  <h1 style="color: var(--teal); margin-bottom: 10px;">Upload Nilai Leger</h1>
-  <p style="margin-bottom: 20px; color: var(--ink); font-weight: 500;">Unggah file Excel (XLS/XLSX) berisi rekap nilai leger tahun sebelumnya.</p>
+  <h1 style="color: var(--teal); margin-bottom: 10px;">Upload & Tampil Nilai Leger</h1>
+  <p style="margin-bottom: 20px; color: var(--ink); font-weight: 500;">Unggah file Excel (XLS/XLSX) untuk disimpan dan dilihat isinya secara langsung.</p>
 
   <!-- FORM UNGGAH -->
   <div class="panel">
@@ -99,11 +110,22 @@
       <input type="text" id="docTitle" placeholder="Contoh: Leger Nilai Kelas X - 2025/2026" required>
       
       <label>Pilih File Excel (Maks 10MB)</label>
-      <input type="file" id="docFile" accept=".xls,.xlsx" required>
+      <!-- Tambahkan onchange untuk memicu preview -->
+      <input type="file" id="docFile" accept=".xls,.xlsx" onchange="previewExcel(this)" required>
       
       <button type="submit" class="btn" id="submitBtn">Unggah File Excel</button>
       <p class="msg" id="statusMsg"></p>
     </form>
+
+    <!-- AREA PREVIEW EXCEL -->
+    <div id="previewArea" style="display: none;">
+      <h3 style="margin-top: 30px; color: var(--teal);">Pratinjau Tabel Excel</h3>
+      <div class="table-container">
+        <table id="excelTable">
+          <!-- Isi tabel akan diisi oleh JavaScript -->
+        </table>
+      </div>
+    </div>
   </div>
 
   <!-- DAFTAR FILE -->
@@ -136,13 +158,34 @@
     e.style.color = err ? 'var(--demand)' : 'var(--teal)';
   }
 
-  // --- 1. FUNGSI UNTUK MEMUAT DAFTAR FILE LEGER ---
+  // --- FUNGSI UNTUK MENAMPILKAN PREVIEW EXCEL ---
+  function previewExcel(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      
+      // Ambil sheet pertama
+      const firstSheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[firstSheetName];
+      
+      // Konversi ke HTML
+      const htmlString = XLSX.utils.sheet_to_html(worksheet, { header: 1, footer: 1 });
+      
+      // Tampilkan di halaman
+      $('excelTable').outerHTML = htmlString.replace('<table>', '<table id="excelTable">');
+      $('previewArea').style.display = 'block';
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // --- FUNGSI UNTUK MEMUAT DAFTAR FILE LEGER ---
   async function loadDocs() {
     if(!sb) return;
-    
-    // Ambil data dari tabel 'dokumen'
     const { data, error } = await sb.from('dokumen').select('*').order('created_at', { ascending: false });
-    
     const box = $('docList');
     box.innerHTML = '';
 
@@ -151,8 +194,10 @@
       return;
     }
 
-    // Filter hanya yang berekstensi Excel (xls/xlsx)
-    const excelFiles = data ? data.filter(d => d.nama_file.endsWith('.xls') || d.nama_file.endsWith('.xlsx')) : [];
+    const excelFiles = data ? data.filter(d => {
+      const name = d.nama_file ? d.nama_file.toLowerCase() : '';
+      return name.endsWith('.xls') || name.endsWith('.xlsx');
+    }) : [];
 
     if (excelFiles.length === 0) {
       box.innerHTML = '<p style="color:var(--muted)">Belum ada file nilai (Excel) yang diunggah.</p>';
@@ -162,7 +207,6 @@
     excelFiles.forEach(d => {
       const item = document.createElement('div');
       item.className = 'doc-item';
-      
       const fileUrl = sb.storage.from(BUCKET).getPublicUrl(d.path).data.publicUrl;
 
       item.innerHTML = `
@@ -179,7 +223,7 @@
     });
   }
 
-  // --- 2. FUNGSI UNGGAH FILE ---
+  // --- FUNGSI UNGGAH FILE ---
   $('uploadForm').onsubmit = async (e) => {
     e.preventDefault();
     if(!sb) return say('Koneksi database gagal.', true);
@@ -197,27 +241,26 @@
       const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
       const path = `leger/${Date.now()}-${safeName}`;
       
-      // Upload ke Storage
       const up = await sb.storage.from(BUCKET).upload(path, file);
       if (up.error) throw up.error;
 
-      // Simpan info ke Tabel 'dokumen'
       const ins = await sb.from('dokumen').insert({
         judul: title,
-        kelas: 'Semua', // Agar muncul di semua kelas
+        kelas: 'Semua',
         path: path,
         nama_file: file.name,
         ukuran: file.size
       });
       
       if (ins.error) {
-        await sb.storage.from(BUCKET).remove([path]); // Hapus file jika gagal simpan DB
+        await sb.storage.from(BUCKET).remove([path]);
         throw ins.error;
       }
 
       say('File nilai berhasil diunggah!', false);
-      $('uploadForm').reset();
-      loadDocs();
+      // Jangan reset form agar tabel preview tetap terlihat
+      // $('uploadForm').reset(); 
+      setTimeout(loadDocs, 500);
 
     } catch (err) {
       say('Gagal: ' + err.message, true);
@@ -226,15 +269,13 @@
     }
   };
 
-  // --- 3. FUNGSI HAPUS FILE ---
+  // --- FUNGSI HAPUS FILE ---
   window.hapusDokumen = async (id, path) => {
     if (!confirm('Yakin ingin menghapus file nilai ini?')) return;
-    
     try {
       if (path) await sb.storage.from(BUCKET).remove([path]);
       const { error } = await sb.from('dokumen').delete().eq('id', id);
       if (error) throw error;
-
       alert('File berhasil dihapus.');
       loadDocs();
     } catch (err) {
