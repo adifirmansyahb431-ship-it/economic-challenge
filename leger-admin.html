@@ -7,12 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-
-<!-- LIBRARY UNTUK MEMBACA EXCEL -->
+<!-- TAMBAHAN: LIBRARY UNTUK MEMBACA EXCEL -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<!-- LIBRARY UNTUK TABEL INTERAKTIF (GRID.JS) -->
-<link href="https://unpkg.com/gridjs/dist/theme/mermaid.min.css" rel="stylesheet" />
-<script src="https://unpkg.com/gridjs/dist/gridjs.umd.js"></script>
 
 <style>
   :root{
@@ -26,7 +22,7 @@
   a { color: inherit; text-decoration: none; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; width: 100%; }
 
-  /* HEADER & NAVIGASI */
+  /* HEADER */
   header.top { position: sticky; top: 0; z-index: 100; border-bottom: 2px solid var(--line); background-color: var(--surface); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
   header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px; }
   .brand { font: 800 1.15rem var(--head); color: var(--teal); display: flex; align-items: center; gap: 12px; }
@@ -72,29 +68,34 @@
   .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: var(--soft); border-bottom: 2px solid var(--line); }
   .modal-header h3 { color: var(--teal); font-size: 1.2rem; margin: 0; }
   /* PENTING: modal-body harus memiliki tinggi yang fix dan overflow-y */
-  .modal-body { flex: 1; padding: 20px; background: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .modal-body { flex: 1; padding: 0; background: #fff; position: relative; overflow: auto; }
 
-  /* KUSTOMISASI GRID.JS AGAR HEADER STICKY */
-  .gridjs-wrapper { 
-    flex: 1; 
-    overflow-y: auto; /* Ini yang membuat isi tabel bisa di-scroll */
-    border-radius: 8px; 
+  /* STYLING TABEL EXCEL BIASA */
+  .excelTable { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .excelTable td, .excelTable th { 
+    padding: 8px 12px; 
     border: 1px solid #e5e7eb; 
-    box-shadow: none; 
+    white-space: nowrap; 
+    color: #333;
   }
-  .gridjs-th { 
-    position: sticky !important; 
-    top: 0 !important; 
-    z-index: 10; 
-    background-color: #065f46; 
-    color: white; 
-    font-weight: 700; 
+  .excelTable tr:nth-child(even) { background: #f9fafb; }
+  .excelTable tr:hover { background: #f1f5f9; }
+  
+  /* HEADER YANG MENEMPEL */
+  .excelTable .sticky-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 10;
+    background-color: #065f46 !important; /* Warna hijau gelap */
+    color: #ffffff !important;
+    font-weight: 700;
+    border-bottom: 2px solid #064e3b !important;
+    border-right: 1px solid #064e3b !important;
+    text-align: center;
   }
-  /* Mengatur agar kolom tidak terlalu lebar */
-  .gridjs-td { padding: 8px 10px !important; }
-  .gridjs-search { margin-bottom: 10px; }
-  .gridjs-search-input { border: 1.5px solid var(--line); padding: 8px 12px; border-radius: 6px; outline: none; }
-  .gridjs-search-input:focus { border-color: var(--teal); }
+
+  /* UTILITY UNTUK MEMOTONG KOLOM KOSONG */
+  .hide-col { display: none !important; }
 
   footer { border-top: 2px solid var(--line); padding: 20px; text-align: center; background: var(--surface); color: var(--teal); font-weight: 500; }
 
@@ -165,7 +166,9 @@
       <button onclick="tutupModal()" class="btn-danger" style="padding: 8px 16px; font-size: 0.9rem;">Tutup ✕</button>
     </div>
     <div class="modal-body" id="modalBody">
-      <div id="gridContainer"></div>
+      <table id="excelTable" class="excelTable">
+        <!-- Isi tabel akan diisi oleh JavaScript -->
+      </table>
     </div>
   </div>
 </div>
@@ -191,100 +194,97 @@
     e.style.color = err ? 'var(--demand)' : 'var(--teal)';
   }
 
-  // --- FUNGSI MERENDER EXCEL KE GRID.JS ---
-  function renderExcelToGrid(data, title) {
+  // --- FUNGSI UNTUK MENAMPILKAN PREVIEW EXCEL DI MODAL ---
+  function renderExcelToModal(data, title) {
     const workbook = XLSX.read(data, { type: 'array' });
     const firstSheetName = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[firstSheetName];
     
-    // Konversi ke Array of Arrays
-    const rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+    // Konversi ke HTML
+    const htmlString = XLSX.utils.sheet_to_html(worksheet, { header: 1, footer: 1 });
     
-    // Cari baris yang memiliki teks "Nama"
-    let startRowIndex = -1;
-    for (let i = 0; i < rawData.length; i++) {
-      const rowText = rawData[i].join(' ').toLowerCase();
-      if (rowText.includes('nama')) {
-        startRowIndex = i;
-        break;
-      }
-    }
-
-    if (startRowIndex === -1) {
-      alert("Format tabel tidak dikenali (Kolom 'Nama' tidak ditemukan).");
-      return;
-    }
-
-    // Ambil baris Header dan Data
-    const headerRow = rawData[startRowIndex];
-    
-    // Atur lebar kolom (opsional, sesuaikan dengan isi excel Anda)
-    // Kita buat default 'auto' saja agar tidak terlalu lebar
-    const columnsConfig = headerRow.map(col => ({ 
-      name: col ? String(col) : ' ',
-      width: 'auto' 
-    }));
-
-    const dataRows = rawData.slice(startRowIndex + 1);
-
-    // Kosongkan Container Grid sebelumnya jika ada
-    $('gridContainer').innerHTML = '';
+    // Masukkan HTML ke tabel
+    $('excelTable').outerHTML = htmlString.replace(/<table[^>]*>/, '<table id="excelTable" class="excelTable">');
     $('modalTitle').textContent = title;
+    
+    // Tampilkan Modal
     $('excelModal').style.display = 'flex';
+    $('modalBody').scrollTop = 0;
 
-    // Render dengan Grid.js
-    new gridjs.Grid({
-      columns: columnsConfig,
-      data: dataRows,
-      search: true,
-      sort: true,
-      // MATIKAN PAGINASI (Penyebab Error Fetching Data sebelumnya)
-      pagination: false, 
-      language: {
-        search: { placeholder: 'Cari data...' }
-      },
-      style: {
-        th: {
-          'background-color': '#065f46',
-          'color': 'white'
+    // --- LOGIKA UNTUK MERAPIKAN TABEL ---
+    setTimeout(() => {
+      const table = $('excelTable');
+      if(!table) return;
+
+      // 1. Hapus baris yang benar-benar kosong (tidak ada teks sama sekali)
+      const rows = table.querySelectorAll('tr');
+      rows.forEach(row => {
+        if (row.innerText.trim() === '') {
+          row.remove();
+        }
+      });
+
+      // 2. Temukan baris Header (yang ada teks "Nama")
+      const cleanRows = table.querySelectorAll('tr');
+      let headerRowIndex = -1;
+      for (let i = 0; i < cleanRows.length; i++) {
+        if (cleanRows[i].innerText.toLowerCase().includes('nama')) {
+          headerRowIndex = i;
+          break;
         }
       }
-    }).render($('gridContainer'));
+
+      // 3. Pasang class 'sticky-header' ke baris header
+      if (headerRowIndex !== -1) {
+        const headerCells = cleanRows[headerRowIndex].querySelectorAll('td, th');
+        headerCells.forEach(cell => {
+          cell.classList.add('sticky-header');
+        });
+
+        // 4. Sembunyikan kolom-kolom di atas header (baris 0 sampai headerRowIndex-1)
+        // Ini untuk membuang tulisan "REKAPITULASI..." dll yang bikin kacau
+        for (let i = 0; i < headerRowIndex; i++) {
+          cleanRows[i].style.display = 'none';
+        }
+      }
+    }, 100);
   }
 
-  // Trigger saat file dipilih
+  // Preview dari file yang baru dipilih
   $('docFile').onchange = function(e) {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(evt) {
-      renderExcelToGrid(new Uint8Array(evt.target.result), 'Pratinjau: ' + file.name);
+      renderExcelToModal(new Uint8Array(evt.target.result), 'Pratinjau: ' + file.name);
     };
     reader.readAsArrayBuffer(file);
   };
 
-  // Trigger saat tombol "Lihat Tabel" diklik
+  // Preview dari file yang sudah diunggah (fetch URL)
   window.lihatTabel = async function(url, title) {
-    $('gridContainer').innerHTML = '<p style="text-align:center; padding: 20px;">Sedang memuat data...</p>';
-    $('modalTitle').textContent = title;
+    $('modalTitle').textContent = 'Memuat tabel...';
+    $('excelTable').innerHTML = '<tr><td style="text-align:center; padding: 20px;">Sedang memuat data...</td></tr>';
     $('excelModal').style.display = 'flex';
 
     try {
       const response = await fetch(url);
       if(!response.ok) throw new Error("Gagal mengunduh file.");
       const arrayBuffer = await response.arrayBuffer();
-      renderExcelToGrid(new Uint8Array(arrayBuffer), title);
+      renderExcelToModal(new Uint8Array(arrayBuffer), title);
     } catch(err) {
       alert('Gagal memuat pratinjau: ' + err.message);
       tutupModal();
     }
   };
 
+  // Fungsi Tutup Modal
   window.tutupModal = function() {
     $('excelModal').style.display = 'none';
-    $('gridContainer').innerHTML = '';
+    $('excelTable').innerHTML = '';
   };
 
+  // Tutup modal jika area gelap di luar kotak diklik
   window.onclick = function(event) {
     const modal = $('excelModal');
     if (event.target == modal) {
@@ -292,14 +292,17 @@
     }
   }
 
-  // --- FUNGSI MEMUAT FILE & UNGGAH ---
+  // --- FUNGSI UNTUK MEMUAT DAFTAR FILE LEGER ---
   async function loadDocs() {
     if(!sb) return;
     const { data, error } = await sb.from('dokumen').select('*').order('created_at', { ascending: false });
     const box = $('docList');
     box.innerHTML = '';
 
-    if (error) { box.innerHTML = '<p style="color:var(--demand)">Gagal memuat data: ' + error.message + '</p>'; return; }
+    if (error) {
+      box.innerHTML = '<p style="color:var(--demand)">Gagal memuat data: ' + error.message + '</p>';
+      return;
+    }
 
     const excelFiles = data ? data.filter(d => {
       const name = d.nama_file ? d.nama_file.toLowerCase() : '';
@@ -331,38 +334,64 @@
     });
   }
 
+  // --- FUNGSI UNGGAH FILE ---
   $('uploadForm').onsubmit = async (e) => {
     e.preventDefault();
     if(!sb) return say('Koneksi database gagal.', true);
+
     const title = $('docTitle').value.trim();
     const file = $('docFile').files[0];
     const btn = $('submitBtn');
+
     if (file.size > 10 * 1024 * 1024) return say('Ukuran file maksimal 10 MB.', true);
+
     btn.disabled = true;
     say('Mengunggah file Excel...');
+
     try {
       const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
       const path = `leger/${Date.now()}-${safeName}`;
+      
       const up = await sb.storage.from(BUCKET).upload(path, file);
       if (up.error) throw up.error;
-      const ins = await sb.from('dokumen').insert({ judul: title, kelas: 'Semua', path: path, nama_file: file.name, ukuran: file.size });
-      if (ins.error) { await sb.storage.from(BUCKET).remove([path]); throw ins.error; }
+
+      const ins = await sb.from('dokumen').insert({
+        judul: title,
+        kelas: 'Semua',
+        path: path,
+        nama_file: file.name,
+        ukuran: file.size
+      });
+      
+      if (ins.error) {
+        await sb.storage.from(BUCKET).remove([path]);
+        throw ins.error;
+      }
+
       say('File nilai berhasil diunggah!', false);
       $('uploadForm').reset(); 
       setTimeout(loadDocs, 500);
+
     } catch (err) {
       say('Gagal: ' + err.message, true);
-    } finally { btn.disabled = false; }
+    } finally {
+      btn.disabled = false;
+    }
   };
 
+  // --- FUNGSI HAPUS FILE ---
   window.hapusDokumen = async (id, path) => {
     if (!confirm('Yakin ingin menghapus file nilai ini?')) return;
     try {
       if (path) await sb.storage.from(BUCKET).remove([path]);
       const { error } = await sb.from('dokumen').delete().eq('id', id);
       if (error) throw error;
-      alert('File berhasil dihapus.'); loadDocs(); tutupModal();
-    } catch (err) { alert('Gagal menghapus: ' + err.message); }
+      alert('File berhasil dihapus.');
+      loadDocs();
+      tutupModal();
+    } catch (err) {
+      alert('Gagal menghapus: ' + err.message);
+    }
   };
 
   document.addEventListener('DOMContentLoaded', loadDocs);
