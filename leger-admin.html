@@ -60,11 +60,74 @@
   .btn-view:hover { background: #a16207; }
 
   .msg { font-weight: bold; margin-top: 15px; color: var(--teal); display: none; }
-  
-  /* STYLING TABEL EXCEL */
-  .table-container { overflow-x: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 8px; max-height: 500px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: none; }
+
+  /* ==================================================== */
+  /* CSS UNTUK MODAL FULLSCREEN TABEL EXCEL               */
+  /* ==================================================== */
+  .modal {
+    display: none; 
+    position: fixed; 
+    z-index: 9999; 
+    left: 0; 
+    top: 0; 
+    width: 100%; 
+    height: 100%; 
+    background-color: rgba(0, 0, 0, 0.7); /* Latar belakang gelap transparan */
+    backdrop-filter: blur(4px);
+    align-items: center; 
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-content {
+    background-color: var(--surface);
+    border: 2px solid var(--teal);
+    border-radius: 12px;
+    width: 100%;
+    height: 100%;
+    max-width: 1400px; /* Batas maksimal di layar sangat lebar */
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    overflow: hidden;
+    animation: zoomIn 0.2s ease-out;
+  }
+
+  @keyframes zoomIn {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: var(--soft);
+    border-bottom: 2px solid var(--line);
+  }
+
+  .modal-header h3 {
+    color: var(--teal);
+    font-size: 1.2rem;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 80%;
+  }
+
+  .modal-body {
+    flex: 1;
+    overflow: auto; /* Scrollbar di dalam modal saja */
+    padding: 20px;
+    background: #fff;
+  }
+
+  /* Styling Tabel Excel di dalam Modal */
   .excelTable { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  .excelTable th { background: #065f46; color: #fff; padding: 12px; text-align: left; position: sticky; top: 0; font-weight: 700; border: 1px solid #064e3b; }
+  .excelTable th { background: #065f46; color: #fff; padding: 12px; text-align: left; position: sticky; top: 0; font-weight: 700; border: 1px solid #064e3b; z-index: 10;}
   .excelTable td { padding: 10px 12px; border: 1px solid #e5e7eb; white-space: nowrap; }
   .excelTable tr:nth-child(even) { background: #f9fafb; }
   .excelTable tr:hover { background: #f1f5f9; }
@@ -79,6 +142,7 @@
     .doc-item { flex-direction: column; align-items: flex-start; }
     .doc-item > div:last-child { width: 100%; display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;}
     .doc-item .btn, .btn-view, .btn-danger { flex: 1; text-align: center; margin-top: 0; }
+    .modal { padding: 10px; }
   }
 </style>
 </head>
@@ -120,19 +184,6 @@
     </form>
   </div>
 
-  <!-- AREA PREVIEW EXCEL (Disembunyikan dulu) -->
-  <div class="panel" id="previewPanel" style="display: none;">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-      <h3 id="previewTitle" style="color: var(--teal);">Pratinjau Tabel</h3>
-      <button onclick="tutupPreview()" class="btn-danger" style="padding: 5px 10px; font-size: 0.8rem;">Tutup Pratinjau</button>
-    </div>
-    <div class="table-container" id="tableWrapper" style="display: block;">
-      <table id="excelTable" class="excelTable">
-        <!-- Isi tabel akan diisi oleh JavaScript -->
-      </table>
-    </div>
-  </div>
-
   <!-- DAFTAR FILE -->
   <div class="panel">
     <h3>File Leger Terunggah</h3>
@@ -141,6 +192,23 @@
     </div>
   </div>
 </div></main>
+
+<!-- ============================================== -->
+<!-- MODAL FULLSCREEN UNTUK TABEL EXCEL             -->
+<!-- ============================================== -->
+<div id="excelModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Pratinjau Tabel Excel</h3>
+      <button onclick="tutupModal()" class="btn-danger" style="padding: 8px 16px; font-size: 0.9rem;">Tutup ✕</button>
+    </div>
+    <div class="modal-body">
+      <table id="excelTable" class="excelTable">
+        <!-- Isi tabel akan diisi oleh JavaScript -->
+      </table>
+    </div>
+  </div>
+</div>
 
 <footer>&copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.</footer>
 
@@ -163,59 +231,67 @@
     e.style.color = err ? 'var(--demand)' : 'var(--teal)';
   }
 
-  // --- FUNGSI UNTUK MENAMPILKAN PREVIEW EXCEL (DARI FILE YANG DIPILIH ATAU DARI URL) ---
-  function renderExcel(data, title) {
+  // --- FUNGSI UNTUK MENAMPILKAN PREVIEW EXCEL DI MODAL ---
+  function renderExcelToModal(data, title) {
     const workbook = XLSX.read(data, { type: 'array' });
     const firstSheetName = workbook.SheetNames[0];
     const worksheet = workbook.Sheets[firstSheetName];
     
     // Konversi ke HTML
     const htmlString = XLSX.utils.sheet_to_html(worksheet, { header: 1, footer: 1 });
+    // Ganti tag table agar pakai class CSS kita
     const finalHtml = htmlString.replace(/<table[^>]*>/, '<table id="excelTable" class="excelTable">');
     
     $('excelTable').outerHTML = finalHtml;
-    $('previewTitle').textContent = 'Pratinjau: ' + title;
-    $('previewPanel').style.display = 'block';
+    $('modalTitle').textContent = title;
     
-    // Scroll ke area preview
-    $('previewPanel').scrollIntoView({ behavior: 'smooth' });
+    // Tampilkan Modal
+    $('excelModal').style.display = 'flex';
   }
 
-  // Preview dari file yang baru dipilih
+  // Preview dari file yang baru dipilih (langsung munculkan modal)
   $('docFile').onchange = function(e) {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(evt) {
-      renderExcel(new Uint8Array(evt.target.result), file.name);
+      renderExcelToModal(new Uint8Array(evt.target.result), 'Pratinjau: ' + file.name);
     };
     reader.readAsArrayBuffer(file);
   };
 
   // Preview dari file yang sudah diunggah (fetch URL)
   window.lihatTabel = async function(url, title) {
-    try {
-      $('previewTitle').textContent = 'Memuat tabel...';
-      $('previewPanel').style.display = 'block';
-      $('tableWrapper').style.display = 'none';
+    $('modalTitle').textContent = 'Memuat tabel...';
+    $('excelTable').innerHTML = '<tr><td style="text-align:center; padding: 20px;">Sedang memuat data...</td></tr>';
+    $('excelModal').style.display = 'flex';
 
+    try {
       const response = await fetch(url);
       if(!response.ok) throw new Error("Gagal mengunduh file.");
       
       const arrayBuffer = await response.arrayBuffer();
-      renderExcel(new Uint8Array(arrayBuffer), title);
+      renderExcelToModal(new Uint8Array(arrayBuffer), title);
       
-      $('tableWrapper').style.display = 'block';
     } catch(err) {
       alert('Gagal memuat pratinjau: ' + err.message);
-      $('previewPanel').style.display = 'none';
+      tutupModal();
     }
   };
 
-  window.tutupPreview = function() {
-    $('previewPanel').style.display = 'none';
+  // Fungsi Tutup Modal
+  window.tutupModal = function() {
+    $('excelModal').style.display = 'none';
     $('excelTable').innerHTML = '';
   };
+
+  // Tutup modal jika area gelap di luar kotak diklik
+  window.onclick = function(event) {
+    const modal = $('excelModal');
+    if (event.target == modal) {
+      tutupModal();
+    }
+  }
 
   // --- FUNGSI UNTUK MEMUAT DAFTAR FILE LEGER ---
   async function loadDocs() {
@@ -250,7 +326,6 @@
           <small>File: ${d.nama_file} | Diunggah: ${new Date(d.created_at).toLocaleDateString('id-ID')}</small>
         </div>
         <div style="display: flex; gap: 5px; flex-wrap: wrap;">
-          <!-- TOMBOL LIHAT TABEL BARU -->
           <button onclick="lihatTabel('${fileUrl}', '${d.judul}')" class="btn-view">Lihat Tabel</button>
           <a href="${fileUrl}" target="_blank" class="btn" style="padding: 8px 14px; font-size: 0.85rem; text-decoration: none; background: var(--teal); margin-top: 0;">Unduh</a>
           <button class="btn-danger" onclick="hapusDokumen('${d.id}', '${d.path}')">Hapus</button>
@@ -314,7 +389,7 @@
       if (error) throw error;
       alert('File berhasil dihapus.');
       loadDocs();
-      tutupPreview();
+      tutupModal();
     } catch (err) {
       alert('Gagal menghapus: ' + err.message);
     }
