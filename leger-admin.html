@@ -57,13 +57,13 @@
   
   .msg { font-weight: bold; margin-top: 15px; color: var(--teal); display: none; }
   
-  /* STYLING TABEL EXCEL */
-  .table-container { overflow-x: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 8px; max-height: 500px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; white-space: nowrap; }
-  th { background: var(--soft); color: var(--teal); position: sticky; top: 0; font-weight: 700; }
-  tr:nth-child(even) { background: #f9fafb; }
-  tr:hover { background: #f1f5f9; }
+  /* STYLING TABEL EXCEL YANG LEBIH RAPI */
+  .table-container { overflow-x: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 8px; max-height: 500px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+  #excelTable { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  #excelTable th { background: #065f46; color: #fff; padding: 12px; text-align: left; position: sticky; top: 0; font-weight: 700; border: 1px solid #064e3b; }
+  #excelTable td { padding: 10px 12px; border: 1px solid #e5e7eb; white-space: nowrap; }
+  #excelTable tr:nth-child(even) { background: #f9fafb; }
+  #excelTable tr:hover { background: #f1f5f9; }
 
   footer { border-top: 2px solid var(--line); padding: 20px; text-align: center; background: var(--surface); color: var(--teal); font-weight: 500; }
 
@@ -72,10 +72,6 @@
     nav { margin-top: 10px; width: 100%; }
     nav a { padding: 6px 10px; font-size: 0.85rem; }
     .btn-switch, .btn-logout { margin-left: 0; margin-top: 5px; }
-    .doc-item { flex-direction: column; align-items: flex-start; }
-    .doc-item > div:last-child { width: 100%; display: flex; gap: 10px; margin-top: 10px; }
-    .doc-item .btn { flex: 1; text-align: center; margin-top: 0; }
-    .doc-item .btn-danger { flex: 1; }
   }
 </style>
 </head>
@@ -175,8 +171,11 @@
       // Konversi ke HTML
       const htmlString = XLSX.utils.sheet_to_html(worksheet, { header: 1, footer: 1 });
       
+      // Ganti tag table bawaan SheetJS dengan ID agar bisa di-style CSS kita
+      const finalHtml = htmlString.replace(/<table[^>]*>/, '<table id="excelTable">');
+      
       // Tampilkan di halaman
-      $('excelTable').outerHTML = htmlString.replace('<table>', '<table id="excelTable">');
+      document.getElementById('excelTable').outerHTML = finalHtml;
       $('previewArea').style.display = 'block';
     };
     reader.readAsArrayBuffer(file);
@@ -258,8 +257,7 @@
       }
 
       say('File nilai berhasil diunggah!', false);
-      // Jangan reset form agar tabel preview tetap terlihat
-      // $('uploadForm').reset(); 
+      // Tidak mereset form agar tabel pratinjau tetap terlihat
       setTimeout(loadDocs, 500);
 
     } catch (err) {
