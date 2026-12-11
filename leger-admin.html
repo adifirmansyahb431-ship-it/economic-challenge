@@ -71,12 +71,27 @@
   
   .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: var(--soft); border-bottom: 2px solid var(--line); }
   .modal-header h3 { color: var(--teal); font-size: 1.2rem; margin: 0; }
-  .modal-body { flex: 1; overflow: auto; padding: 20px; background: #fff; position: relative; }
+  /* PENTING: modal-body harus memiliki tinggi yang fix dan overflow-y */
+  .modal-body { flex: 1; padding: 20px; background: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; }
 
-  /* KUSTOMISASI TAMPILAN GRID.JS */
-  .gridjs-container { width: 100%; }
-  .gridjs-wrapper { border-radius: 8px; border: 1px solid #e5e7eb; box-shadow: none; }
-  .gridjs-th { background-color: #065f46; color: white; font-weight: 700; }
+  /* KUSTOMISASI GRID.JS AGAR HEADER STICKY */
+  .gridjs-wrapper { 
+    flex: 1; 
+    overflow-y: auto; /* Ini yang membuat isi tabel bisa di-scroll */
+    border-radius: 8px; 
+    border: 1px solid #e5e7eb; 
+    box-shadow: none; 
+  }
+  .gridjs-th { 
+    position: sticky !important; 
+    top: 0 !important; 
+    z-index: 10; 
+    background-color: #065f46; 
+    color: white; 
+    font-weight: 700; 
+  }
+  /* Mengatur agar kolom tidak terlalu lebar */
+  .gridjs-td { padding: 8px 10px !important; }
   .gridjs-search { margin-bottom: 10px; }
   .gridjs-search-input { border: 1.5px solid var(--line); padding: 8px 12px; border-radius: 6px; outline: none; }
   .gridjs-search-input:focus { border-color: var(--teal); }
@@ -150,7 +165,6 @@
       <button onclick="tutupModal()" class="btn-danger" style="padding: 8px 16px; font-size: 0.9rem;">Tutup ✕</button>
     </div>
     <div class="modal-body" id="modalBody">
-      <!-- Div ini akan diisi oleh Grid.js -->
       <div id="gridContainer"></div>
     </div>
   </div>
@@ -203,6 +217,14 @@
 
     // Ambil baris Header dan Data
     const headerRow = rawData[startRowIndex];
+    
+    // Atur lebar kolom (opsional, sesuaikan dengan isi excel Anda)
+    // Kita buat default 'auto' saja agar tidak terlalu lebar
+    const columnsConfig = headerRow.map(col => ({ 
+      name: col ? String(col) : ' ',
+      width: 'auto' 
+    }));
+
     const dataRows = rawData.slice(startRowIndex + 1);
 
     // Kosongkan Container Grid sebelumnya jika ada
@@ -212,22 +234,14 @@
 
     // Render dengan Grid.js
     new gridjs.Grid({
-      columns: headerRow.map(col => col ? String(col) : ' '), // Pastikan header berupa string
+      columns: columnsConfig,
       data: dataRows,
-      search: true, // Fitur Pencarian
-      sort: true,   // Fitur Pengurutan (Sort)
-      pagination: {
-        limit: 20 // Tampilkan 20 baris per halaman
-      },
+      search: true,
+      sort: true,
+      // MATIKAN PAGINASI (Penyebab Error Fetching Data sebelumnya)
+      pagination: false, 
       language: {
-        search: { placeholder: 'Cari data...' },
-        pagination: {
-          previous: 'Sebelumnya',
-          next: 'Selanjutnya',
-          showing: 'Menampilkan',
-          results: 'data',
-          of: 'dari'
-        }
+        search: { placeholder: 'Cari data...' }
       },
       style: {
         th: {
@@ -278,7 +292,7 @@
     }
   }
 
-  // --- FUNGSI MEMUAT FILE & UNGGAH (SAMA SEPERTI SEBELUMNYA) ---
+  // --- FUNGSI MEMUAT FILE & UNGGAH ---
   async function loadDocs() {
     if(!sb) return;
     const { data, error } = await sb.from('dokumen').select('*').order('created_at', { ascending: false });
