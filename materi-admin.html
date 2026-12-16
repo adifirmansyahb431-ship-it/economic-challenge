@@ -2,234 +2,344 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kelola Materi (Admin) | Economic Challenge MAN 3 Bogor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
 <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
-
 <style>
-:root{
-  --bg:#FDE047;--surface:#FFFFFF;--ink:#1E3A8A;--muted:#475569;--line:#EAB308;
-  --teal:#1D4ED8;--teal-ink:#FFFFFF;--gold:#CA8A04;--demand:#DC2626;--soft:#FEF08A;
-  --head:"Bricolage Grotesque",sans-serif; --body:"Plus Jakarta Sans",sans-serif;
-}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
-h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+  :root{
+    --bg:#FDE047;--surface:#FFFFFF;--ink:#1E3A8A;--muted:#475569;--line:#EAB308;
+    --teal:#1D4ED8;--teal-ink:#FFFFFF;--gold:#CA8A04;--demand:#DC2626;--soft:#FEF08A;
+    --head:"Bricolage Grotesque",sans-serif; --body:"Plus Jakarta Sans",sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--body)}
+  h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:900px;margin:0 auto;padding:0 20px}
 
-/* KOP HEADER (FIXED) */
-header.top{
-  position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
-  border-bottom:2px solid var(--line); background-color: var(--surface);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px; max-width: 1080px;}
-.brand{font:800 1.15rem var(--head);text-decoration:none; color: var(--teal); display: flex; align-items: center; gap: 12px;}
-.brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
-nav{display:flex; align-items:center; flex-wrap:wrap;}
-nav a{margin-left:18px;text-decoration:none;font-weight:500;color:var(--muted); padding-bottom: 4px;}
-nav a:hover{color:var(--teal)}
-nav a[aria-current="page"]{color:var(--teal);font-weight:700;border-bottom:3px solid var(--gold)}
+  /* ===== HEADER FIXED (tidak bergerak saat scroll) ===== */
+  header.top{
+    position: fixed;
+    top: 0; left: 0; width: 100%;
+    z-index: 1000;
+    border-bottom: 2px solid var(--line);
+    background-color: var(--surface);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  header.top .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; flex-wrap:wrap;
+    padding-top:14px; padding-bottom:14px;
+    max-width:1080px;
+  }
+  .brand{
+    font:800 1.15rem var(--head);
+    color:var(--teal);
+    display:flex; align-items:center; gap:12px;
+  }
+  .brand small{display:block;font:500 .75rem var(--body);color:var(--muted)}
+  nav{display:flex; align-items:center; flex-wrap:wrap;}
+  nav a{
+    margin-left:18px; font-weight:500; color:var(--muted);
+    padding-bottom:4px; transition:.15s;
+  }
+  nav a:hover{color:var(--teal)}
+  nav a[aria-current="page"]{
+    color:var(--teal); font-weight:700;
+    border-bottom:3px solid var(--gold);
+  }
+  .btn-switch{
+    background:var(--teal); color:#fff !important;
+    padding:7px 14px; border-radius:8px;
+    font-weight:700; margin-left:18px;
+  }
+  .btn-switch:hover{background:#1E3A8A}
+  .btn-logout{
+    background:transparent; border:1.5px solid var(--demand);
+    color:var(--demand); padding:6px 14px; border-radius:8px;
+    font:700 .85rem var(--body); cursor:pointer; margin-left:10px;
+  }
+  .btn-logout:hover{background:var(--demand); color:#fff}
 
-/* MAIN */
-main{padding-top: 120px; padding-bottom: 60px;}
-h1{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--teal);margin-bottom:8px}
-.intro{color:var(--ink);font-weight:500;margin-bottom:24px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);margin-bottom:22px}
-.card h2{font-size:1.2rem;color:var(--teal);margin-bottom:10px}
-label{display:block;font-weight:700;font-size:.9rem;margin:12px 0 6px}
-input, select, textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 .95rem var(--body)}
-input:focus, select:focus, textarea:focus{outline:none; border-color:var(--teal); background:#fff;}
-.btn{display:inline-block;background:var(--teal);color:var(--teal-ink);font:700 1rem var(--body);padding:11px 20px;border-radius:8px;border:0;cursor:pointer;margin-top:12px; transition:0.2s;}
-.btn:hover{background:#1E3A8A;}
-.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal);}
-.btn.danger{background:transparent;color:var(--demand);border:1.5px solid var(--demand)}
-.btn.danger:hover{background:var(--demand);color:#fff}
-.btn.small{padding:6px 12px;font-size:.85rem;margin-top:0}
-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.9rem}
-th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:var(--soft);color:var(--teal)}
-.empty{text-align:center;color:var(--muted);padding:30px 10px;font-style:italic}
-footer{border-top:2px solid var(--line);padding:24px 0;color:var(--teal);font-size:.9rem;text-align:center;background-color:var(--surface);font-weight:500}
+  /* ===== MAIN: beri ruang untuk header fixed ===== */
+  main{
+    padding-top:120px;
+    padding-bottom:60px;
+  }
 
-/* CSS QUILL */
-.ql-snow .ql-picker.ql-align .ql-picker-item[data-value="justify"]::before,
-.ql-snow .ql-picker.ql-align .ql-picker-label[data-value="justify"]::before {
-    content: "\ea0c" !important; 
-}
-.ql-container { font-family: var(--body); font-size: 1rem; background: #fff; color: #000; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;}
-.ql-editor { min-height: 250px; }
-.ql-editor table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-.ql-editor table td, .ql-editor table th { border: 1px solid #ccc; padding: 8px; }
+  .pagehead{padding:10px 0 0; margin-bottom:10px;}
+  .pagehead h1{
+    font-size:clamp(1.6rem,3vw,2.2rem);
+    color:var(--teal);
+    margin-bottom:8px;
+  }
+  .pagehead p{color:var(--ink); font-weight:500; margin:0}
+
+  .card{
+    background:var(--surface);
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:22px;
+    box-shadow:0 4px 6px -1px rgba(0,0,0,.1);
+    margin-bottom:22px;
+  }
+  .card h2{font-size:1.2rem; color:var(--teal); margin-bottom:10px}
+  label{display:block; font-weight:700; font-size:.9rem; margin:12px 0 6px}
+  input, select, textarea{
+    width:100%; padding:10px 12px;
+    border:1.5px solid var(--line); border-radius:8px;
+    background:var(--bg); color:var(--ink);
+    font:400 .95rem var(--body);
+  }
+  input:focus, select:focus, textarea:focus{
+    outline:none; border-color:var(--teal); background:#fff;
+  }
+  .btn{
+    display:inline-block; background:var(--teal); color:#fff;
+    font:700 1rem var(--body); padding:11px 20px;
+    border-radius:8px; border:0; cursor:pointer;
+    margin-top:12px; transition:.2s;
+  }
+  .btn:hover{background:#1E3A8A}
+  .btn.danger{background:transparent; color:var(--demand); border:1.5px solid var(--demand)}
+  .btn.danger:hover{background:var(--demand); color:#fff}
+  .btn.small{padding:6px 12px; font-size:.85rem; margin-top:0}
+
+  .msg{font-weight:bold; margin-top:15px; display:none}
+
+  .materi-list{display:grid; gap:10px}
+  .materi-item{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--bg); padding:15px; border-radius:8px;
+    border:1px solid var(--line);
+  }
+  .materi-item h4{margin:0 0 5px; color:var(--teal)}
+  .materi-item small{color:var(--muted)}
+
+  #editorRingkasan{background:#fff; border-radius:0 0 8px 8px; height:250px}
+  .ql-container{font-family:var(--body); font-size:1rem; background:#fff; color:#000}
+  .ql-editor{min-height:250px}
+  .ql-editor table{width:100%; border-collapse:collapse; margin:10px 0}
+  .ql-editor table td, .ql-editor table th{border:1px solid #ccc; padding:8px}
+
+  footer{
+    border-top:2px solid var(--line);
+    padding:24px 0; color:var(--teal);
+    font-size:.9rem; text-align:center;
+    background-color:var(--surface); font-weight:500;
+  }
 </style>
 </head>
 <body>
 
 <header class="top"><div class="wrap">
   <a class="brand" href="index-admin.html">
-    <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor" style="height: 45px; width: auto;">
-    <div>Admin Panel<small>MAN 3 Bogor</small></div>
+    <img src="logo_man_transparan.png" alt="Logo MAN 3 Bogor" style="height:45px;width:auto;">
+    <div>
+      Admin Panel
+      <small>MAN 3 Bogor</small>
+    </div>
   </a>
-  <nav>
+
+  <nav aria-label="Navigasi admin">
     <a href="index-admin.html">Dasbor</a>
     <a href="materi-admin.html" aria-current="page">Kelola Materi</a>
     <a href="admin.html">Bank Soal</a>
     <a href="ujian-admin.html">Kelola Ujian</a>
+    <a href="leger-admin.html">Upload Nilai</a>
     <a href="media-admin.html">Kelola Media</a>
+    <a href="index.html" class="btn-switch">Lihat Situs Siswa &rarr;</a>
+    <button onclick="logoutAdmin()" class="btn-logout">Keluar</button>
   </nav>
 </div></header>
 
-<main><div class="wrap">
-  <h1>Kelola Materi Pembelajaran</h1>
-  <p class="intro">Posting materi bab baru untuk siswa. Mendukung format teks, gambar, tabel, dan perataan (justify).</p>
+<main>
+  <div class="pagehead"><div class="wrap">
+    <h1>Kelola Materi</h1>
+    <p>Posting bab materi baru untuk siswa.</p>
+  </div></div>
 
-  <div class="card">
-    <h2>Posting Materi Baru</h2>
-    <form id="babForm">
-      <input type="hidden" id="bEditId">
-      <label>Untuk Kelas</label>
-      <select id="bKelas"><option>X</option><option>XI</option><option>XII</option></select>
-      
-      <label>Judul Bab</label>
-      <input id="bJudul" type="text" maxlength="150" required>
-      
-      <label>Deskripsi Singkat (Tampil di kartu)</label>
-      <input id="bDesk" type="text" maxlength="200">
-      
-      <label>Isi Materi Lengkap</label>
-      <!-- Kotak Editor -->
-      <div id="editorRingkasan" style="height: 250px; background: white; color: black;"></div>
-      
-      <button class="btn" type="submit" id="bSubmit">Simpan Materi</button>
-    </form>
-  </div>
+  <section class="block"><div class="wrap">
+    <div class="admin-panel" style="max-width:900px;margin:0 auto">
 
-  <div class="card">
-    <h2>Daftar Materi Tersimpan</h2>
-    <div id="listMateri"></div>
-  </div>
-</div></main>
+      <div class="card">
+        <h2>Posting Materi Baru</h2>
+        <form id="babForm">
+          <input type="hidden" id="bEditId">
+
+          <label for="bKelas">Untuk Kelas</label>
+          <select id="bKelas">
+            <option value="X">Kelas X</option>
+            <option value="XI">Kelas XI</option>
+            <option value="XII">Kelas XII</option>
+          </select>
+
+          <label for="bJudul">Judul Bab</label>
+          <input id="bJudul" type="text" maxlength="150" placeholder="Contoh: Elastisitas Harga" required>
+
+          <label for="bDesk">Deskripsi Singkat (Tampil di Kartu)</label>
+          <input id="bDesk" type="text" maxlength="200" placeholder="Contoh: Ukuran kepekaan terhadap harga.">
+
+          <label>Isi Materi Lengkap</label>
+          <div id="editorRingkasan"></div>
+
+          <p class="msg" id="bMsg"></p>
+          <button type="submit" class="btn" id="bSubmit">Simpan Materi</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Materi Tersimpan</h2>
+        <div class="materi-list" id="materiList">
+          <p style="color:var(--muted)">Memuat data...</p>
+        </div>
+      </div>
+
+    </div>
+  </div></section>
+</main>
 
 <footer><div class="wrap">&copy; 2026 <strong>Adi Firmansyah</strong>. Seluruh hak cipta dilindungi.</div></footer>
 
-<!-- Hanya Muat Quill Standar -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
-
+<script src="config.js"></script>
 <script>
-const KEY_MATERI = 'materi_bank';
-let quill;
+  const $ = id => document.getElementById(id);
+  const cfg = window.SITE_CONFIG || {};
+  const sb = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase)
+    ? supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+    : null;
 
-// Inisialisasi Quill Standar (Menggunakan fitur tabel bawaan)
-if (document.getElementById('editorRingkasan')) {
-  quill = new Quill('#editorRingkasan', {
-    theme: 'snow',
-    modules: {
-      table: true, // Fitur tabel standar Quill
-      toolbar: [
-        [{ 'header': [1, 2, 3, false] }],
-        ['bold', 'italic', 'underline', 'strike'],
-        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-        [{ 'align': [] }], 
-        ['link', 'image', 'table'], // Tombol Gambar dan Tabel
-        ['clean']
-      ]
+  function logoutAdmin() {
+    if (confirm('Keluar dari Panel Admin?')) {
+      sessionStorage.removeItem('admin_session');
+      window.location.href = 'index.html';
     }
-  });
-}
-
-document.getElementById('babForm').onsubmit = (e) => {
-  e.preventDefault();
-  const editId = document.getElementById('bEditId').value;
-  const kelas = document.getElementById('bKelas').value;
-  const judul = document.getElementById('bJudul').value.trim();
-  const desk = document.getElementById('bDesk').value.trim();
-  const isi = quill.root.innerHTML;
-
-  if(!judul || isi === '<p><br></p>') return alert('Judul dan isi materi wajib diisi!');
-
-  let bank = JSON.parse(localStorage.getItem(KEY_MATERI)) || {};
-  if(!bank[kelas]) bank[kelas] = [];
-
-  if (editId) {
-    const index = bank[kelas].findIndex(m => m.id === editId);
-    if (index !== -1) {
-      bank[kelas][index] = { ...bank[kelas][index], judul, desk, isi, waktu: new Date().toISOString() };
-    }
-  } else {
-    bank[kelas].push({ id: Date.now().toString(), judul, desk, isi, waktu: new Date().toISOString() });
   }
 
-  localStorage.setItem(KEY_MATERI, JSON.stringify(bank));
-  
-  document.getElementById('babForm').reset();
-  quill.root.innerHTML = '';
-  document.getElementById('bEditId').value = '';
-  document.getElementById('bSubmit').textContent = 'Simpan Materi';
-  renderMateri();
-  alert(editId ? 'Materi diperbarui!' : 'Materi berhasil ditambahkan!');
-};
-
-function renderMateri() {
-  const bank = JSON.parse(localStorage.getItem(KEY_MATERI)) || {};
-  const box = document.getElementById('listMateri');
-  
-  let html = '';
-  ['X', 'XI', 'XII'].forEach(kelas => {
-    if (bank[kelas] && bank[kelas].length > 0) {
-      html += `<h3 style="margin-top:20px; color:var(--teal); font-size:1.1rem;">Kelas ${kelas}</h3>`;
-      html += `<table><tbody>`;
-      bank[kelas].forEach(m => {
-        html += `
-          <tr>
-            <td>
-              <strong>${m.judul}</strong><br>
-              <small style="color:var(--muted)">${m.desk || '-'}</small>
-            </td>
-            <td style="width:150px; text-align:right;">
-              <button class="btn ghost small" onclick="editMateri('${kelas}', '${m.id}')">Edit</button>
-              <button class="btn danger small" onclick="hapusMateri('${kelas}', '${m.id}')">Hapus</button>
-            </td>
-          </tr>
-        `;
-      });
-      html += `</tbody></table>`;
-    }
-  });
-
-  if (html === '') {
-    box.innerHTML = '<div class="empty">Belum ada materi yang diunggah.</div>';
-  } else {
-    box.innerHTML = html;
+  function say(t, err=false) {
+    const e = $('bMsg');
+    e.style.display = 'block';
+    e.textContent = t;
+    e.style.color = err ? 'var(--demand)' : 'var(--teal)';
   }
-}
 
-window.hapusMateri = (kelas, id) => {
-  if (!confirm('Hapus materi ini?')) return;
-  let bank = JSON.parse(localStorage.getItem(KEY_MATERI)) || {};
-  bank[kelas] = bank[kelas].filter(m => m.id !== id);
-  localStorage.setItem(KEY_MATERI, JSON.stringify(bank));
-  renderMateri();
-};
+  let quill;
+  if (document.getElementById('editorRingkasan')) {
+    quill = new Quill('#editorRingkasan', {
+      theme: 'snow',
+      modules: {
+        table: true,
+        toolbar: [
+          [{ 'header': [1, 2, 3, false] }],
+          ['bold', 'italic', 'underline', 'strike'],
+          [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+          [{ 'align': [] }],
+          ['link', 'image', 'table'],
+          ['clean']
+        ]
+      }
+    });
+  }
 
-window.editMateri = (kelas, id) => {
-  let bank = JSON.parse(localStorage.getItem(KEY_MATERI)) || {};
-  const materi = bank[kelas].find(m => m.id === id);
-  if (!materi) return;
+  $('babForm').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!sb) return say('Koneksi database gagal.', true);
 
-  document.getElementById('bEditId').value = materi.id;
-  document.getElementById('bKelas').value = kelas;
-  document.getElementById('bJudul').value = materi.judul;
-  document.getElementById('bDesk').value = materi.desk || '';
-  quill.root.innerHTML = materi.isi;
-  document.getElementById('bSubmit').textContent = 'Update Materi';
-  
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
+    const editId    = $('bEditId') ? $('bEditId').value : '';
+    const judul     = $('bJudul').value.trim();
+    const deskripsi = $('bDesk').value.trim();
+    const kelas     = $('bKelas').value;
+    const ringkasan = quill.root.innerHTML;
 
-renderMateri();
+    if (judul.length < 3) return say('Judul bab minimal 3 karakter.', true);
+    if (ringkasan === '<p><br></p>' || ringkasan.length < 20)
+      return say('Isi materi minimal 20 karakter.', true);
+
+    const btn = $('bSubmit');
+    btn.disabled = true;
+    say('Menyimpan materi...');
+
+    try {
+      if (editId) {
+        const { error } = await sb.from('bab')
+          .update({ kelas, judul, deskripsi: deskripsi || null, ringkasan })
+          .eq('id', editId);
+        if (error) throw error;
+        say('Materi berhasil diperbarui!', false);
+      } else {
+        const { error } = await sb.from('bab').insert({
+          kelas, judul,
+          deskripsi: deskripsi || null,
+          ringkasan
+        });
+        if (error) throw error;
+        say('Materi berhasil diposting!', false);
+      }
+
+      $('babForm').reset();
+      quill.root.innerHTML = '';
+      if ($('bEditId')) $('bEditId').value = '';
+      btn.textContent = 'Simpan Materi';
+      loadMateri();
+    } catch (err) {
+      say('Gagal menyimpan: ' + err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  async function loadMateri() {
+    if (!sb) return;
+    const { data, error } = await sb.from('bab')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    const box = $('materiList');
+    box.innerHTML = '';
+
+    if (error) {
+      box.innerHTML = '<p style="color:var(--demand)">Gagal memuat data: ' + error.message + '</p>';
+      return;
+    }
+    if (!data || data.length === 0) {
+      box.innerHTML = '<p style="color:var(--muted)">Belum ada materi yang diposting.</p>';
+      return;
+    }
+
+    data.forEach(d => {
+      const item = document.createElement('div');
+      item.className = 'materi-item';
+      item.innerHTML = `
+        <div>
+          <h4>${d.judul}
+            <span style="font-size:.8rem;color:var(--muted);font-weight:normal;">(Kelas ${d.kelas})</span>
+          </h4>
+          <small>${d.deskripsi || 'Tanpa deskripsi'}</small>
+        </div>
+        <button class="btn danger small" onclick="hapusMateri('${d.id}')">Hapus</button>
+      `;
+      box.appendChild(item);
+    });
+  }
+
+  window.hapusMateri = async (id) => {
+    if (!confirm('Yakin ingin menghapus materi ini?')) return;
+    try {
+      const { error } = await sb.from('bab').delete().eq('id', id);
+      if (error) throw error;
+      loadMateri();
+    } catch (err) {
+      alert('Gagal menghapus: ' + err.message);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', loadMateri);
 </script>
 </body>
 </html>
